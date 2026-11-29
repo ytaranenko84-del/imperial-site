@@ -5,7 +5,7 @@ import { answerCallback, esc, normalizePhone, resolveTemplate, send, sumFromText
 import {
   asNetwork, botContext, cardTag, currentNet, NETWORK, netWhere, topPublicUrl, webhookSecretFor, type Network,
 } from '@/lib/network.ts'
-import { topBranches, topConditionsText } from '@/lib/topSite.ts'
+import { pushPricesToTop, topBranches, topConditionsText } from '@/lib/topSite.ts'
 import { distanceKm } from '@/lib/geo.ts'
 import { notifyRecipients } from '@/lib/push.ts'
 import { logBotEvent, touchClient } from '@/lib/botEvents.ts'
@@ -493,9 +493,13 @@ async function confirmGoldPrice(
   }
 
   const lines = rows.map((r) => `${esc(r.purityLabel)}°: <b>${r.newBase}</b> грн (скупка ${r.newBuyout})`)
+  // Прайс ТОП = прайс Імперіалу: надсилаємо на сайт ТОП увесь прайс (золото й срібло)
+  const all = await payload.find({ collection: 'tariffs', limit: 200, depth: 0, overrideAccess: true })
+  const topOk = await pushPricesToTop(all.docs, approvedAt)
   await send({
     chat,
-    text: `Готово, прайс на золото оновлено:\n\n${lines.join('\n')}`,
+    text: `Готово, прайс на золото оновлено:\n\n${lines.join('\n')}\n\n`
+      + (topOk ? '✅ Сайт ТОП теж оновлено (золото й срібло).' : '⚠️ Сайт ТОП не відповів — ціни там не змінились. Напишіть розробнику.'),
     replyMarkup: ADMIN_MENU_KEYBOARD,
   })
 }

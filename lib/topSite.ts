@@ -104,3 +104,32 @@ export async function topConditionsText(): Promise<string> {
   lines.push(`<a href="${topPublicUrl()}/tsina-zolota">Ціна золота й калькулятор →</a>`)
   return lines.join('\n')
 }
+
+/**
+ * Прайс ТОП = прайс Імперіалу (рішення власника 29.11.2026). Після зміни ціни в боті
+ * Імперіалу надсилаємо весь поточний прайс (золото й срібло) на сайт ТОП.
+ * Excel-прайс з адмінки сюди не йде — лише зміна через бот.
+ * Повертає true, якщо сайт ТОП прийняв ціни.
+ */
+export async function pushPricesToTop(
+  tariffs: Record<string, unknown>[],
+  approvedAt: string,
+): Promise<boolean> {
+  const base = topDataUrl()
+  const key = process.env.NETWORK_INTAKE_KEY || ''
+  if (!base || !key) return false
+  const rows = tariffs
+    .filter((t) => t.active !== false && (t.metal === 'gold' || t.metal === 'silver') && Number(t.basePrice) > 0)
+    .map((t) => ({ metal: t.metal, purity: Number(t.purity), basePrice: Number(t.basePrice), purchasePrice: t.purchasePrice != null ? Number(t.purchasePrice) : null }))
+  try {
+    const res = await fetch(`${base}/api/price-sync`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-network-key': key },
+      body: JSON.stringify({ approvedAt, rows }),
+      signal: AbortSignal.timeout(15_000),
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
