@@ -117,15 +117,26 @@ const MENU_KEYBOARD = {
   resize_keyboard: true,
 }
 
-/** Меню бота ТОП: те саме, плюс вхід в «ТОП особистий кабінет» (перезалог, добор, оплата). */
+/** Меню бота ТОП: те саме, плюс вхід в «ТОП особистий кабінет» (перезалог, оплата, бонуси). */
 const TOP_MENU_KEYBOARD = {
   keyboard: [...MENU_KEYBOARD.keyboard, [{ text: BTN.cabinet }]],
   resize_keyboard: true,
+  // меню з кнопкою кабінету завжди розгорнуте, не ховається в значок (рішення власника 29.11.2026)
+  is_persistent: true,
 }
 
 /** Меню клієнта тієї мережі, в чиєму боті він пише. */
 const menuFor = (n: Network) => (n === 'top' ? TOP_MENU_KEYBOARD : MENU_KEYBOARD)
 const clientMenu = () => menuFor(currentNet())
+
+/**
+ * Тимчасові клавіатури («Поділитися номером», «Надіслати геолокацію») замінюють меню.
+ * У боті ТОП під ними лишається кнопка «Особистий кабінет» — вона видна завжди.
+ */
+const withCabinet = <K extends { keyboard: { text: string; request_contact?: boolean; request_location?: boolean }[][] }>(kb: K) =>
+  currentNet() === 'top' ? { ...kb, keyboard: [...kb.keyboard, [{ text: BTN.cabinet }]] } : kb
+const contactKb = () => withCabinet(CONTACT_KEYBOARD)
+const locationKb = () => withCabinet(LOCATION_KEYBOARD)
 
 /** Бот особистого кабінету ТОП — окремий, його ми не чіпаємо. */
 const TOP_CABINET_BOT = process.env.TOP_CABINET_BOT || 'top_lombard_bot'
@@ -870,7 +881,7 @@ async function handleUpdate(req: Request, net: Network) {
           chat: chatKey,
           text: 'Це виглядає як чужий контакт, а не ваш власний номер. '
             + 'Натисніть кнопку «📱 Поділитися номером» — вона підтвердить саме ваш номер.',
-          replyMarkup: CONTACT_KEYBOARD,
+          replyMarkup: contactKb(),
         })
       }
       return Response.json({ ok: true })
@@ -958,7 +969,7 @@ async function handleUpdate(req: Request, net: Network) {
       if (known) {
         await send({ chat: chatKey, text: await helloKnown(payload, known), replyMarkup: menu })
       } else {
-        await send({ chat: chatKey, text: helloNew(), replyMarkup: CONTACT_KEYBOARD })
+        await send({ chat: chatKey, text: helloNew(), replyMarkup: contactKb() })
       }
       return Response.json({ ok: true })
     }
@@ -1164,7 +1175,7 @@ async function handleLoginStart(payload: Awaited<ReturnType<typeof getPayload>>,
   await send({
     chat,
     text: 'Щоб увійти на робочий стіл, спершу підтвердьте свій робочий номер:',
-    replyMarkup: CONTACT_KEYBOARD,
+    replyMarkup: contactKb(),
   })
 }
 
@@ -1235,7 +1246,7 @@ async function handleIntent(
     await send({
       chat,
       text: 'Надішліть геолокацію — підкажу найближче відділення й маршрут до нього:',
-      replyMarkup: LOCATION_KEYBOARD,
+      replyMarkup: locationKb(),
     })
     return
   }
@@ -1254,7 +1265,8 @@ async function handleIntent(
   if (intent === 'cabinet') {
     await send({
       chat,
-      text: 'Перезалог, добор на карту, оплата й ваш бонусний рахунок — в окремому боті «ТОП особистий кабінет»:',
+      text: 'Перезалог, оплата відсотків, ваші договори й бонусний рахунок — в окремому боті «ТОП особистий кабінет»:',
+      // reply-клавіатура меню лишається на місці: кнопку «Особистий кабінет» видно й після цього повідомлення
       replyMarkup: { inline_keyboard: [[{ text: '🔑 Відкрити особистий кабінет', url: `https://t.me/${TOP_CABINET_BOT}` }]] },
     })
     return
@@ -1313,7 +1325,7 @@ async function handleIntent(
   const known = await getKnownPhone(payload, chat)
   if (!known) {
     await setPendingIntent(payload, chat, intent)
-    await send({ chat, text: PHONE_PROMPT[intent].replace('{brand}', brandOf()), replyMarkup: CONTACT_KEYBOARD })
+    await send({ chat, text: PHONE_PROMPT[intent].replace('{brand}', brandOf()), replyMarkup: contactKb() })
     return
   }
 
