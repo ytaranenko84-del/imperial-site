@@ -1,10 +1,11 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { bookingCard, send, token as botToken } from '@/lib/telegram.ts'
-import { clientIp, recordHit, tooManyRequests } from '@/lib/ratelimit.ts'
+import { clientIp, recordAccepted, recordHit, tooManyRequests } from '@/lib/ratelimit.ts'
 import { onixClientInfo } from '@/lib/onix.ts'
 import { requestNetwork } from '@/lib/network.ts'
 import { topBranchById } from '@/lib/topSite.ts'
+import { atKyivTime, kyivStamp, kyivWhen } from '@/lib/kyiv.ts'
 
 /**
  * Бронь суми: POST JSON із вікна на головній.
@@ -23,14 +24,17 @@ const clean = (v: unknown, max: number) => {
   return Number.isFinite(n) ? Math.min(Math.max(n, 0), max) : 0
 }
 
-/** Бронь діє добу, але не довше, ніж до закриття відділення того дня. */
+/**
+ * Бронь діє добу, але не довше, ніж до закриття відділення того дня.
+ * Години закриття — київські; сервер у UTC, тож рахуємо через lib/kyiv
+ * (до 29.11.2026 тут був setHours за UTC — бронь жила на 2–3 години довше).
+ */
 function expiry(closeTime?: string | null, roundClock?: boolean): Date {
   const till = new Date(Date.now() + 24 * 3600_000)
   if (roundClock || !closeTime) return till
   const [h, m] = closeTime.split(':').map(Number)
   if (!Number.isFinite(h)) return till
-  const end = new Date(till)
-  end.setHours(h, m || 0, 0, 0)
+  const end = atKyivTime(till, h, m || 0)
   return end < till ? end : till
 }
 
@@ -74,7 +78,7 @@ export async function POST(req: Request) {
   const scope = network === 'top' ? 'bookings-top' : 'bookings'
   const tooMany = await tooManyRequests(payload, scope, { phone, ip }, { perPhone: 5, perIp: 10, perSite: 30 })
   if (tooMany) return Response.json({ error: tooMany }, { status: 429 })
-  await recordHit(payload, scope, { phone, ip })
+  await recordHit(payload, scope, { ip })
 
   try {
     // Відділення ТОП — у базі сайту ТОП: беремо звідти й зберігаємо адресу текстом
@@ -105,6 +109,7 @@ export async function POST(req: Request) {
         ...(network === 'top' ? { branchLabel: String(branch.address || '') } : { branch: branch.id as number }),
       },
     })
+    await recordAccepted(payload, scope, phone)
 
     // ── повідомлення у чат(и): відділення й загальний — обидва, якщо задані ──
     let sent = 'вимкнено: немає токена бота'
@@ -117,9 +122,7 @@ export async function POST(req: Request) {
       if (!chats.length) {
         sent = 'чат не заданий'
       } else {
-        const till = expiresAt.toLocaleString('uk-UA', {
-          day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
-        })
+        const till = kyivWhen(expiresAt)
         const onix = await onixClientInfo(payload, phone)
         const message = bookingCard(
           { id: doc.id, amount, purity, weight, days, tier, name: onix.fullName || name, phone, network },
@@ -140,7 +143,7 @@ export async function POST(req: Request) {
         }))
         const ok = results.filter(Boolean).length
         sent = ok === chats.length
-          ? `надіслано ${new Date().toLocaleString('uk-UA')}`
+          ? `надіслано ${kyivStamp(new Date())}`
           : ok > 0
             ? `надіслано частково (${ok} з ${chats.length}), дивіться заявку в адмінці`
             : 'помилка надсилання, дивіться заявку в адмінці'

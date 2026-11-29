@@ -4,7 +4,7 @@ import { onixClientInfo } from '@/lib/onix.ts'
 import { EVAL_CATEGORIES } from '@/collections/EvalRequests.ts'
 import { randomBytes } from 'node:crypto'
 import { evalCard, mediaUrl, normalizePhone, recipientsFor, send, sendPhotos, token } from '@/lib/telegram.ts'
-import { clientIp, recordHit, tooManyRequests } from '@/lib/ratelimit.ts'
+import { clientIp, recordAccepted, recordHit, tooManyRequests } from '@/lib/ratelimit.ts'
 import { notifyRecipients } from '@/lib/push.ts'
 import { requestNetwork, topBotUsername, type Network } from '@/lib/network.ts'
 import convertHeic from 'heic-convert'
@@ -141,7 +141,7 @@ export async function POST(req: Request) {
   const scope = network === 'top' ? 'eval-requests-top' : 'eval-requests'
   const tooMany = await tooManyRequests(payload, scope, { phone, ip }, { perPhone: 5, perIp: 10, perSite: 30 })
   if (tooMany) return Response.json({ error: tooMany }, { status: 429 })
-  await recordHit(payload, scope, { phone, ip })
+  await recordHit(payload, scope, { ip })
 
   const files = form.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0)
   if (files.length > MAX_FILES) {
@@ -227,6 +227,7 @@ export async function POST(req: Request) {
         },
       }) as Record<string, unknown>
     }
+    await recordAccepted(payload, scope, phone)
 
     // ── надсилання в Telegram — лише для справді нової заявки, не для дубля ──
     if (!dup && token('imperial')) {

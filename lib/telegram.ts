@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 import { asNetwork, botTokenFor, cardTag, currentNet, topPublicUrl, type Network } from './network.ts'
+import { kyivWhen } from './kyiv.ts'
 
 /**
  * Робота з Telegram: надсилання заявок і відповідей.
@@ -234,17 +235,12 @@ export function hotlineCard(doc: Record<string, unknown>, text: string, label = 
 }
 
 /** Дата й час словами: «4 вересня, 12:40». */
-const MONTHS_UA = ['січня','лютого','березня','квітня','травня','червня',
-  'липня','серпня','вересня','жовтня','листопада','грудня']
-
 export function whenLabel(iso: unknown): string {
   const d = new Date(String(iso || ''))
   if (Number.isNaN(d.getTime())) return ''
-  // Час київський: сервер працює в UTC, різниця влітку три години
-  const k = new Date(d.getTime() + 3 * 60 * 60 * 1000)
-  const hh = String(k.getUTCHours()).padStart(2, '0')
-  const mm = String(k.getUTCMinutes()).padStart(2, '0')
-  return `${k.getUTCDate()} ${MONTHS_UA[k.getUTCMonth()]}, ${hh}:${mm}`
+  // Час київський: сервер працює в UTC. Раніше тут стояло «+3 години» —
+  // взимку час у картках був на годину більший за справжній.
+  return kyivWhen(d)
 }
 
 /**

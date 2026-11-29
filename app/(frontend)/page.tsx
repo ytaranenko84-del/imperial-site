@@ -183,7 +183,7 @@ const T = {
     footServices: 'Послуги', footLoan: 'Кредит під заставу', footOnline: 'Онлайн-оцінка',
     footCompany: 'Компанія', footAbout: 'Про ломбард', footSituations: 'Життєві ситуації',
     footContacts: 'Контакти', footStaff: 'Вхід для співробітників', footNews: 'Новини та акції',
-    legal: (max: number, minDays: number, maxDays: number) =>
+    legal: (max: string, minDays: number, maxDays: number) =>
       `Максимальна річна ставка — до ${max}% річних з урахуванням усіх обов'язкових платежів. Строк застави — від ${minDays} до ${maxDays} днів; далі річ перезакладається: клієнт сплачує відсотки, і договір продовжується. Розрахунок у калькуляторі є попереднім: остаточну суму визначає оцінювач після огляду виробу.`,
   },
   ru: {
@@ -208,7 +208,7 @@ const T = {
     footServices: 'Услуги', footLoan: 'Кредит под залог', footOnline: 'Онлайн-оценка',
     footCompany: 'Компания', footAbout: 'О ломбарде', footSituations: 'Жизненные ситуации',
     footContacts: 'Контакты', footStaff: 'Вход для сотрудников', footNews: 'Новости и акции',
-    legal: (max: number, minDays: number, maxDays: number) =>
+    legal: (max: string, minDays: number, maxDays: number) =>
       `Максимальная годовая ставка — до ${max}% годовых с учётом всех обязательных платежей. Срок залога — от ${minDays} до ${maxDays} дней; далее вещь перезакладывается: клиент оплачивает проценты, и договор продлевается. Расчёт в калькуляторе является предварительным: окончательную сумму определяет оценщик после осмотра изделия.`,
   },
 } satisfies Record<L, unknown>
@@ -236,6 +236,11 @@ export async function HomePage({ locale }: { locale: L }) {
     : '0,39'
   const bestTier = loyaltyTiers.find((tier) => tier.discount === maxDiscount)
   const bestFrom = rateTiers.find((r) => r.rate === lowestRate)?.amountFrom
+  // Річна ставка в підвалі — з найвищого денного тарифу (×365). Раніше бралась
+  // з окремого поля «Налаштування → Максимальна річна ставка», яке забули
+  // оновити після зміни тарифів: стояло 146% при реальних 328,5% (QA 29.11.2026).
+  const highestRate = rateTiers.filter((r) => r.unit === 'percent').reduce((m, r) => Math.max(m, r.rate), 0)
+  const maxAnnual = String(+(highestRate ? highestRate * 365 : Number(s.maxAnnualRate ?? 0)).toFixed(1)).replace('.', ',')
 
   return (
     <>
@@ -454,7 +459,7 @@ export async function HomePage({ locale }: { locale: L }) {
             </div>
           </div>
           <p className="foot__legal">
-            {t.legal(Number(s.maxAnnualRate ?? 146), minDays, maxDays)}
+            {t.legal(maxAnnual, minDays, maxDays)}
             {s.license ? ` ${s.license}` : ''}
           </p>
         </div>

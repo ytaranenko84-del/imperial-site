@@ -1,4 +1,11 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, FieldAccess } from 'payload'
+
+/**
+ * Службові поля — лише для тих, хто увійшов в адмінку. Бот, бронь і робочий
+ * стіл читають їх на сервері з повним доступом, тож для них нічого не змінюється.
+ * До 29.11.2026 відкритий /api/branches віддавав робочі номери відділень усім.
+ */
+const staffOnly: FieldAccess = ({ req }) => Boolean(req.user)
 import { APIError } from 'payload'
 
 import { resolveCoords } from '../lib/geo.ts'
@@ -62,15 +69,15 @@ export const Branches: CollectionConfig = {
     { name: 'address', type: 'text', label: 'Адреса', required: true, localized: true },
     { name: 'slug', type: 'text', label: 'Адреса сторінки',
       admin: { description: 'Латиницею: kosiora-29b' } },
-    { name: 'internalName', type: 'text', label: 'Внутрішня назва',
+    { name: 'internalName', access: { read: staffOnly }, type: 'text', label: 'Внутрішня назва',
       admin: { description: 'Як відділення звуть між собою: Косіора, Терра, Океан. '
         + 'Клієнтам не показується — потрібна, щоб швидко знайти відділення тут і '
         + 'упізнати його в заявках з бота' } },
     { name: 'phone', type: 'text', label: 'Телефон',
       admin: { description: 'Публічний: показується клієнтам на сайті' } },
-    { name: 'workPhone', type: 'text', label: 'Робочий номер',
+    { name: 'workPhone', access: { read: staffOnly }, type: 'text', label: 'Робочий номер',
       admin: { description: 'Внутрішній: для зв’язку з відділенням. На сайті не показується' } },
-    { name: 'telegramChat', type: 'text', label: 'Telegram-чат відділення',
+    { name: 'telegramChat', access: { read: staffOnly }, type: 'text', label: 'Telegram-чат відділення',
       admin: { description: 'Куди надсилати броні цього відділення. Заповнюється автоматично, '
         + 'коли бота додають у групу відділення. Порожнє — броні йдуть у загальний чат' } },
     {
@@ -131,7 +138,7 @@ export const Branches: CollectionConfig = {
       admin: { description: 'Наприклад: 5 хвилин від зупинки «Центральна»' } },
     { name: 'active', type: 'checkbox', label: 'Активне', defaultValue: true },
     { name: 'paused', type: 'checkbox', label: 'Тимчасово не працює', defaultValue: false },
-    { name: 'pauseReason', type: 'text', label: 'Причина', localized: true,
+    { name: 'pauseReason', access: { read: staffOnly }, type: 'text', label: 'Причина', localized: true,
       admin: { condition: (_, s) => s?.paused } },
   ],
 }

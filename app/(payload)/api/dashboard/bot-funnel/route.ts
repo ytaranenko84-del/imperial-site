@@ -3,6 +3,7 @@ import type { Where } from 'payload'
 import config from '@payload-config'
 import { recipientFromToken } from '@/lib/dashboardSession.ts'
 import { readCookie, SESSION_COOKIE } from '@/lib/staffAuth.ts'
+import { startOfKyivDay } from '@/lib/kyiv.ts'
 
 /**
  * Воронка бота — лише для адміністратора. На відміну від заявок, тут
@@ -11,7 +12,7 @@ import { readCookie, SESSION_COOKIE } from '@/lib/staffAuth.ts'
  */
 
 function periodSince(period: string): string | null {
-  if (period === 'today') { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString() }
+  if (period === 'today') return startOfKyivDay().toISOString() // «сьогодні» — з київської півночі
   if (period === 'week') return new Date(Date.now() - 7 * 24 * 3600_000).toISOString()
   if (period === 'month') return new Date(Date.now() - 30 * 24 * 3600_000).toISOString()
   return null

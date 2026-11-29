@@ -14,6 +14,7 @@ import {
 } from '@/lib/evalFlow.ts'
 import { onixClientByPhone, onixClientInfo, tierEmoji, tierLabel } from '@/lib/onix.ts'
 import { DEPT_LABEL, followTransfer } from '@/lib/transfer.ts'
+import { kyivShort, kyivWhen } from '@/lib/kyiv.ts'
 
 /**
  * Приймання подій від Telegram.
@@ -521,12 +522,7 @@ async function confirmGoldPrice(
 function shortWhen(iso: unknown): string {
   const d = new Date(String(iso || ''))
   if (Number.isNaN(d.getTime())) return ''
-  const k = new Date(d.getTime() + 3 * 60 * 60 * 1000) // київський час
-  const dd = String(k.getUTCDate()).padStart(2, '0')
-  const mm = String(k.getUTCMonth() + 1).padStart(2, '0')
-  const hh = String(k.getUTCHours()).padStart(2, '0')
-  const mi = String(k.getUTCMinutes()).padStart(2, '0')
-  return `${dd}.${mm} ${hh}:${mi}`
+  return kyivShort(d) // київський час з урахуванням зимового/літнього
 }
 
 const EVAL_CATEGORY_LABEL: Record<string, string> = {
@@ -1554,7 +1550,7 @@ async function showBookings(payload: Awaited<ReturnType<typeof getPayload>>, cha
     const br = bb.branch as { displayAddress?: string; address?: string } | null
     const addr = br?.displayAddress || br?.address || bb.branchLabel || ''
     const till = bb.expiresAt
-      ? new Date(bb.expiresAt).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+      ? kyivWhen(new Date(bb.expiresAt))
       : ''
     return `• <b>${Number(bb.amount || 0).toLocaleString('uk-UA')} грн</b>${addr ? ` · ${esc(addr)}` : ''}`
       + `${till ? `\n  діє до ${till}` : ''}`

@@ -324,14 +324,14 @@ export default function Booking({ branches, calc, locale = 'uk' }: { branches: B
                     </div>
                   )}
 
-                  <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="wtrap" />
+                  <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="btrap" />
 
                   <label className="agree">
                     <input type="checkbox" required />
                     <span>{bt.agree}</span>
                   </label>
 
-                  {error && <p className="werr">{error}</p>}
+                  {error && <p className="berr" role="alert">{error}</p>}
 
                   <button className="pill send" type="submit" disabled={state === 'sending'}>
                     {state === 'sending' ? bt.sending : bt.send}

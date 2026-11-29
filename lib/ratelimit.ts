@@ -35,18 +35,21 @@ export async function tooManyRequests(
   try {
     const digits = identity.phone ? identity.phone.replace(/\D/g, '').slice(-9) : ''
     if (digits && limits.perPhone) {
+      // Рахуємо лише справді прийняті заявки з цього номера (recordAccepted),
+      // а не спроби: інакше після кількох невдалих відправок (погана мережа,
+      // не той формат фото) клієнт чув «вже прийнято», хоча не збереглось нічого.
       const { totalDocs } = await payload.count({
         collection: 'rate-limit-hits', overrideAccess: true,
         where: {
           and: [
-            { scope: { equals: scope } },
+            { scope: { equals: `${scope}:accepted` } },
             { phone: { equals: digits } },
             { createdAt: { greater_than: hourAgo } },
           ],
         },
       })
       if (totalDocs >= limits.perPhone) {
-        return 'З цього номера вже прийнято кілька заявок. Ми зв’яжемось найближчим часом.'
+        return 'Ми вже отримали ваші заявки з цього номера — зв’яжемось найближчим часом.'
       }
     }
 
@@ -80,7 +83,10 @@ export async function tooManyRequests(
   return null
 }
 
-/** Пише хіт лічильника. Викликати одразу після tooManyRequests, коли форма приймається. */
+/**
+ * Пише хіт лічильника спроб (межі по IP і на всю форму). Викликати одразу після
+ * tooManyRequests. Телефон сюди не передавати — для нього recordAccepted.
+ */
 export async function recordHit(
   payload: Awaited<ReturnType<typeof getPayload>>,
   scope: string,
@@ -97,6 +103,24 @@ export async function recordHit(
     })
   } catch {
     // Хіт не критичний — головне, щоб сама заявка не постраждала
+  }
+}
+
+/** Заявку з цього номера збережено — тепер вона рахується в межу «з одного номера». */
+export async function recordAccepted(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  scope: string,
+  phone: string,
+) {
+  const digits = phone.replace(/\D/g, '').slice(-9)
+  if (!digits) return
+  try {
+    await payload.create({
+      collection: 'rate-limit-hits', overrideAccess: true,
+      data: { scope: `${scope}:accepted`, phone: digits },
+    })
+  } catch {
+    // Не критично: у гіршому разі номер просто не впреться в межу
   }
 }
 

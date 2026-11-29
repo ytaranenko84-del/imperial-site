@@ -5,6 +5,7 @@ import { isEmptyEval, isEmptyHotline } from '@/lib/evalFlow.ts'
 import { DEPT_LABEL, transfersOf } from '@/lib/transfer.ts'
 import { recipientFromToken } from '@/lib/dashboardSession.ts'
 import { readCookie, SESSION_COOKIE } from '@/lib/staffAuth.ts'
+import { startOfKyivDay } from '@/lib/kyiv.ts'
 
 /**
  * Звіт «середній час відповіді / обʼєм по співробітниках» — лише для
@@ -15,7 +16,7 @@ import { readCookie, SESSION_COOKIE } from '@/lib/staffAuth.ts'
 type ThreadEntry = { from?: string; at?: string }
 
 function periodSince(period: string): string | null {
-  if (period === 'today') { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString() }
+  if (period === 'today') return startOfKyivDay().toISOString() // «сьогодні» — з київської півночі
   if (period === 'week') return new Date(Date.now() - 7 * 24 * 3600_000).toISOString()
   if (period === 'month') return new Date(Date.now() - 30 * 24 * 3600_000).toISOString()
   return null

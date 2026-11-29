@@ -1,4 +1,7 @@
-import type { GlobalConfig } from 'payload'
+import type { FieldAccess, GlobalConfig } from 'payload'
+
+/** ID і назви робочих Telegram-груп — не для публічного /api/globals/settings. */
+const staffOnly: FieldAccess = ({ req }) => Boolean(req.user)
 
 /** Посилання на мережі приймаємо тільки http(s): решта схем на сторінці небезпечна. */
 const link = (value: string | null | undefined) =>
@@ -38,7 +41,8 @@ export const Settings: GlobalConfig = {
           label: 'Ставки й умови',
           fields: [
             { name: 'dailyRate', type: 'number', label: 'Ставка на день, %', defaultValue: 0.4, required: true },
-            { name: 'maxAnnualRate', type: 'number', label: 'Максимальна річна ставка, %', defaultValue: 146 },
+            { name: 'maxAnnualRate', type: 'number', label: 'Максимальна річна ставка, %', defaultValue: 146,
+              admin: { description: 'Не використовується: сайт рахує річну ставку сам — найвищий денний тариф × 365. Лишається запасним значенням, якщо тарифів немає.' } },
             { name: 'minTermDays', type: 'number', label: 'Мінімальний строк, днів', defaultValue: 5 },
             { name: 'maxTermDays', type: 'number', label: 'Максимальний строк, днів', defaultValue: 30,
               admin: { description: 'Після цього строку клієнт приходить сплатити відсотки й перезакласти річ' } },
@@ -77,13 +81,13 @@ export const Settings: GlobalConfig = {
             { name: 'facebook', type: 'text', label: 'Facebook', validate: link },
             { name: 'botUsername', type: 'text', label: 'Ім’я бота', defaultValue: 'imperialzajavka_bot',
               admin: { description: 'Без @. Потрібне для посилання «Отримати відповідь у Telegram»' } },
-            { name: 'telegramChatDefault', type: 'text', label: 'Загальний Telegram-чат',
+            { name: 'telegramChatDefault', access: { read: staffOnly }, type: 'text', label: 'Загальний Telegram-чат',
               admin: { description: 'Сюди йдуть заявки, якщо у відділення чат не заданий. '
                 + 'Токен бота зберігається в налаштуваннях хостингу, не тут' } },
-            { name: 'reviewChat', type: 'text', label: 'Спільна група оцінок',
+            { name: 'reviewChat', access: { read: staffOnly }, type: 'text', label: 'Спільна група оцінок',
               admin: { readOnly: true, description: 'Заповнюється сама, коли бота додають у групу. '
                 + 'Туди йде копія кожної оціненої заявки — без телефона й імені клієнта' } },
-            { name: 'reviewChatTitle', type: 'text', label: 'Назва групи', admin: { readOnly: true } },
+            { name: 'reviewChatTitle', access: { read: staffOnly }, type: 'text', label: 'Назва групи', admin: { readOnly: true } },
             { name: 'license', type: 'text', label: 'Ліцензія НБУ', localized: true },
             { name: 'legalEntity', type: 'text', label: 'Юридична особа, ЄДРПОУ', localized: true },
           ],

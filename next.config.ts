@@ -2,6 +2,9 @@ import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // Спільна сторінка «не знайдено» для адрес поза всіма маршрутами:
+  // у сайту кілька кореневих layout'ів, див. app/global-not-found.tsx
+  experimental: { globalNotFound: true },
   /*
    * Мітка поточної збірки: Netlify підставляє SHA коміту під час білда.
    * Робочий стіл звіряє це значення (вшите в код при збірці) з тим, що

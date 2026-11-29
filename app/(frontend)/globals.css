@@ -540,3 +540,16 @@ a.soc__i:hover { color: var(--brand); border-color: var(--brand); transform: tra
 .lang a:hover { color: var(--ink); }
 .lang a[aria-current='true'] { color: var(--brand); background: var(--gold-soft); }
 @media (max-width: 900px) { .lang { display: none; } }
+
+/* Сторінка «не знайдено» — components/NotFoundView.tsx */
+.nf { max-width: 44rem; padding-block: clamp(1rem, 6vw, 4rem); }
+.nf__code { font-family: var(--display); font-size: clamp(3.4rem, 2rem + 8vw, 6rem); font-weight: 700; letter-spacing: -0.04em; color: var(--gold); margin: 0; line-height: 1; }
+.nf h1 { font-size: var(--s3); margin: 0.6rem 0 0.8rem; }
+.nf__lede { color: var(--dim); font-size: 1.08rem; margin: 0 0 1.6rem; }
+.nf__links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.nf__ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.nf__ghost:hover { background: var(--gray-bg); }
+.nf__call { margin: 1.8rem 0 0; }
+.nf__call a { color: var(--brand); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nf__other { margin: 0.8rem 0 0; font-size: var(--s-1); }
+.nf__other a { color: var(--dim); }
