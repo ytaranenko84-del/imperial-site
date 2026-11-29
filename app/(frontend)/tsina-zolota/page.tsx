@@ -239,12 +239,12 @@ export async function GoldContent({ locale }: { locale: L }) {
       ]
 
   // Міста з кількістю відділень — у порядку, заданому в адмінці
-  const cityMap = new Map<string, { name: string; order: number; n: number }>()
+  const cityMap = new Map<string, { slug: string; name: string; order: number; n: number }>()
   for (const b of branches) {
     if (!b.city?.slug) continue
     const c = cityMap.get(b.city.slug)
     if (c) c.n++
-    else cityMap.set(b.city.slug, { name: b.city.name, order: b.city.order, n: 1 })
+    else cityMap.set(b.city.slug, { slug: b.city.slug, name: b.city.name, order: b.city.order, n: 1 })
   }
   const cities = [...cityMap.values()].sort((a, b) => a.order - b.order || b.n - a.n)
 
@@ -428,7 +428,7 @@ export async function GoldContent({ locale }: { locale: L }) {
                 <p className="gp__sub">{t.citiesLead(branches.length, cities.length)}</p>
                 <div className="gp__cities">
                   {cities.map((c) => (
-                    <a key={c.name} href={withLocale('/viddilennya', locale)}>{c.name}{c.n > 1 ? <i> · {c.n}</i> : null}</a>
+                    <a key={c.slug} href={withLocale(`/viddilennya/${c.slug}`, locale)}>{c.name}{c.n > 1 ? <i> · {c.n}</i> : null}</a>
                   ))}
                 </div>
               </>

@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 
 import { CATEGORIES } from '@/lib/categories.ts'
 import { getNews } from '@/lib/news.ts'
+import { getCitySlugs } from '@/lib/data.ts'
 import { siteUrl } from '@/lib/site.ts'
 
 /**
@@ -24,7 +25,7 @@ function withLocales(
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
-  const news = await getNews()
+  const [news, cities] = await Promise.all([getNews(), getCitySlugs()])
 
   return [
     ...withLocales('/', now, 'daily', 1),
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...withLocales('/pro-nas', now, 'monthly', 0.4),
     ...withLocales('/zastava', now, 'monthly', 0.7),
     ...withLocales('/viddilennya', now, 'weekly', 0.9),
+    ...cities.flatMap((c) => withLocales(`/viddilennya/${c}`, now, 'weekly', 0.85)),
     ...withLocales('/zastava/hodynnyky', now, 'monthly', 0.8),
     ...withLocales('/novyny', now, 'weekly', 0.6),
     ...news.flatMap((n) => withLocales(

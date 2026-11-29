@@ -65,10 +65,17 @@ const nextConfig: NextConfig = {
       // Гола /ua потрапляла під узагальнене правило з порожнім хвостом і
       // віддавала перенаправлення в порожнє місце — 12,3 % переглядів старого
       // сайту крутились у нікуди. Окреме правило мусить стояти перед ним.
+      // Сторінки 2–3 старого переліку відділень — це Дніпро (за Search Console
+      // їх знаходили за «ломбард днепр»: 121 клік за 2.09–6.10, ~2 місце).
+      // Ведемо на сторінку міста, а не на загальну «Відділення». Мають стояти
+      // перед узагальненими правилами для /ua і /contacts.
+      { source: '/ua/contacts', has: [{ type: 'query', key: 'PAGEN_1', value: '(2|3)' }], destination: '/viddilennya/dnipro', permanent: true },
       { source: '/ua', destination: '/', permanent: true },
       { source: '/ua/:path*', destination: '/:path*', permanent: true },
       { source: '/news-shares/:path*', destination: '/novyny', permanent: true },
       // На старому сайті /contacts був переліком адрес відділень — ведемо туди ж
+      // Старий /contacts (без /ua) був російською — тому на /ru-версію міста.
+      { source: '/contacts', has: [{ type: 'query', key: 'PAGEN_1', value: '(2|3)' }], destination: '/ru/viddilennya/dnipro', permanent: true },
       { source: '/contacts', destination: '/viddilennya', permanent: true },
       // Золото й срібло — на сторінку ціни за грам (там і калькулятор);
       // /zastava/zoloto ніколи не існувало. До 19.11.2026 вело на /calc.
@@ -76,6 +83,10 @@ const nextConfig: NextConfig = {
       // /redemption/contacts на старому сайті — той самий перелік відділень, що й
       // /contacts (з пагінацією ?PAGEN_1). За Search Console — 216 кліків за 3 місяці,
       // а віддавав 404. Сам /redemption (викуп авто) лишається без правила, див. нижче.
+      // Сторінки переліку на /redemption/contacts: 2-га — Кам'янське («ломбард каменское»),
+      // 3-тя — Дніпро. Перша змішана (Кременчук, Полтава, Горішні Плавні) — лишається на загальну.
+      { source: '/redemption/contacts', has: [{ type: 'query', key: 'PAGEN_1', value: '2' }], destination: '/ru/viddilennya/kamianske', permanent: true },
+      { source: '/redemption/contacts', has: [{ type: 'query', key: 'PAGEN_1', value: '3' }], destination: '/ru/viddilennya/dnipro', permanent: true },
       { source: '/redemption/contacts', destination: '/viddilennya', permanent: true },
       // Старий лендинг калькулятора золота — за Search Console, 88 кліків і
       // 3784 покази за 3 місяці, реальний трафік, без правила йшов би в 404.

@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 import Branches from '@/components/Branches'
 import { BreadcrumbSchema, OrganizationSchema } from '@/components/Schema.tsx'
 import '@/components/Branches.css'
+import '@/components/GoldPrice.css'
 
 // Дані змінюються рідко — сторінка живе десять хвилин і не ходить у базу на кожен показ
 export const revalidate = 600
@@ -27,6 +28,7 @@ const T = {
         <a href={`tel:${hotline.replace(/\s/g, '')}`}>{hotline}</a> працює цілодобово.
       </>
     ),
+    citiesNav: 'Міста',
     factBranches: 'Відділень', factOnMap: 'На карті', factRoundClock: 'Цілодобово', factCity: 'Міст',
     h2: 'Як обрати відділення',
     p1: 'Сума не залежить від відділення: прайс за грам однаковий у всій мережі, '
@@ -57,6 +59,7 @@ const T = {
         <a href={`tel:${hotline.replace(/\s/g, '')}`}>{hotline}</a> работает круглосуточно.
       </>
     ),
+    citiesNav: 'Города',
     factBranches: 'Отделений', factOnMap: 'На карте', factRoundClock: 'Круглосуточно', factCity: 'Городов',
     h2: 'Как выбрать отделение',
     p1: 'Сумма не зависит от отделения: прайс за грамм одинаковый по всей сети, '
@@ -98,6 +101,14 @@ export async function ViddilennyaContent({ locale }: { locale: L }) {
   const roundClock = branches.filter((b) => b.roundClock).length
   const onMap = branches.filter((b) => b.lat != null && b.lng != null).length
   const cityCount = new Set(branches.map((b) => b.city?.slug).filter(Boolean)).size
+  const cityMap = new Map<string, { slug: string; name: string; order: number; n: number }>()
+  for (const b of branches) {
+    if (!b.city?.slug) continue
+    const c = cityMap.get(b.city.slug)
+    if (c) c.n++
+    else cityMap.set(b.city.slug, { slug: b.city.slug, name: b.city.name, order: b.city.order, n: 1 })
+  }
+  const cityLinks = [...cityMap.values()].sort((a, b) => a.order - b.order)
 
   return (
     <>
@@ -129,6 +140,13 @@ export async function ViddilennyaContent({ locale }: { locale: L }) {
               {roundClock > 0 && <div><dt>{t.factRoundClock}</dt><dd>{roundClock}</dd></div>}
               <div><dt>{t.factCity}</dt><dd>{cityCount}</dd></div>
             </dl>
+
+            {/* Окрема сторінка в кожного міста — звідси на неї веде пошуковик і людина */}
+            <nav className="gp__cities city__links" aria-label={t.citiesNav}>
+              {cityLinks.map((c) => (
+                <a key={c.slug} href={withLocale(`/viddilennya/${c.slug}`, locale)}>{c.name}<i> · {c.n}</i></a>
+              ))}
+            </nav>
           </div>
         </section>
 

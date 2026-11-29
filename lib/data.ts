@@ -171,3 +171,39 @@ export async function getActivePromo(locale: 'uk' | 'ru' = 'uk'): Promise<Active
     return null
   }
 }
+
+export type CityPage = { slug: string; name: string; seoTitle: string | null; seoText: string | null }
+
+/**
+ * Місто для його окремої сторінки: заголовок і текст, які вписують в адмінці
+ * (Відділення → Міста). Порожні — сторінка підставляє свої.
+ */
+export async function getCityPage(slug: string, locale: 'uk' | 'ru' = 'uk'): Promise<CityPage | null> {
+  try {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'cities', limit: 1, depth: 0, locale, overrideAccess: true, where: { slug: { equals: slug } },
+    })
+    const d = docs[0]
+    if (!d) return null
+    return {
+      slug: String(d.slug),
+      name: String(d.name),
+      seoTitle: (d.seoTitle as string)?.trim() || null,
+      seoText: (d.seoText as string)?.trim() || null,
+    }
+  } catch {
+    return null
+  }
+}
+
+/** Адреси всіх міст — для карти сайту й попередньої збірки сторінок міст. */
+export async function getCitySlugs(): Promise<string[]> {
+  try {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({ collection: 'cities', limit: 100, depth: 0, overrideAccess: true })
+    return docs.map((d) => String(d.slug)).filter(Boolean)
+  } catch {
+    return []
+  }
+}

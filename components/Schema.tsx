@@ -118,3 +118,16 @@ export function BreadcrumbSchema({ items }: { items: { name: string; href: strin
   }
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(data) }} />
 }
+
+/**
+ * Лише відділення одного міста — для сторінки міста. Організація тут не
+ * повторюється: кожне відділення посилається на неї за @id, а сама вона
+ * описана на головній і на «Відділеннях».
+ */
+export function BranchesSchema({ branches, hotline, locale = 'uk' }: {
+  branches: Branch[]; hotline: string; locale?: 'uk' | 'ru'
+}) {
+  const base = siteUrl()
+  const data = { '@context': 'https://schema.org', '@graph': branches.map((b) => branchNode(b, hotline, base, locale)) }
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(data) }} />
+}
