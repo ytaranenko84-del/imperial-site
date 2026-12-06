@@ -2,7 +2,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { recipientFromToken } from '@/lib/dashboardSession.ts'
 import { readCookie, SESSION_COOKIE } from '@/lib/staffAuth.ts'
-import { normalizePhone } from '@/lib/telegram.ts'
+import { normalizePhone, phoneCandidates } from '@/lib/telegram.ts'
 import { isEmptyEval, isEmptyHotline } from '@/lib/evalFlow.ts'
 import { onixBails, onixClientWithLive, onixCustomerName, onixHistoryEnabled, type HistoryBail } from '@/lib/onixHistory.ts'
 
@@ -49,11 +49,11 @@ export async function GET(req: Request) {
   type Ours = { key: string; channel: string; title: string; createdAt: string; status: string }
   const ours: Ours[] = []
   if (offset === 0) {
-    const where = { phone: { contains: digits } }
+    const where = phoneCandidates(digits) // точний збіг — normalizePhone нижче
     const [ev, ho, bo] = await Promise.all([
-      payload.find({ collection: 'eval-requests', where, limit: 50, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
-      payload.find({ collection: 'hotline-chats', where, limit: 50, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
-      payload.find({ collection: 'bookings', where, limit: 50, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
+      payload.find({ collection: 'eval-requests', where, limit: 1000, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
+      payload.find({ collection: 'hotline-chats', where, limit: 1000, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
+      payload.find({ collection: 'bookings', where, limit: 1000, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
     ])
     for (const r of ev.docs as Record<string, unknown>[]) {
       if (normalizePhone(r.phone) !== digits || isEmptyEval(r) || r.mergedInto != null || r.transferredTo) continue

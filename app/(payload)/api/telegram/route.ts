@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { answerCallback, esc, normalizePhone, resolveTemplate, send, sumFromText, token } from '@/lib/telegram.ts'
+import { answerCallback, esc, normalizePhone, phoneCandidates, resolveTemplate, send, sumFromText, token } from '@/lib/telegram.ts'
 import {
   asNetwork, botContext, cardTag, currentNet, NETWORK, netWhere, topPublicUrl, webhookSecretFor, type Network,
 } from '@/lib/network.ts'
@@ -1741,11 +1741,12 @@ async function bindSiteRequestsByPhone(payload: Awaited<ReturnType<typeof getPay
   if (!digits) return
   const since = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
   const { docs } = await payload.find({
-    collection: 'eval-requests', limit: 5, depth: 0, overrideAccess: true, pagination: false, sort: '-createdAt',
+    collection: 'eval-requests', limit: 50, depth: 0, overrideAccess: true, pagination: false, sort: '-createdAt',
     where: { and: [
       { source: { equals: 'site' } },
       netWhere(currentNet()),
-      { phone: { contains: digits } },
+      // номер з сайту часто записаний з пробілами й дужками — точний збіг нижче
+      phoneCandidates(digits),
       { createdAt: { greater_than: since } },
       { or: [{ clientChat: { exists: false } }, { clientChat: { equals: '' } }] },
     ] },

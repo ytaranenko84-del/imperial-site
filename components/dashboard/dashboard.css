@@ -565,3 +565,10 @@ a.dw-net:hover { border-color: var(--new); color: var(--new); }
 .dw-netb { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .04em; border-radius: 5px; padding: 1px 5px; margin-right: 6px; vertical-align: 1px; }
 .dw-netb--imperial { background: #7A1E2C; color: #fff; }
 .dw-netb--top { background: #0E1D3A; color: #E6C68A; }
+
+/* Активний пошук над списком — поле пошуку в бічному меню, на телефоні його не видно */
+.dw-qbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 16px; background: #fff7e0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.dw-qbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-qbar button { flex: none; border: 0; background: transparent; color: var(--brand); font: inherit; font-weight: 700; padding: 6px 4px; min-height: 36px; }
+.dw-reset { margin-top: 10px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 600; color: var(--brand); }

@@ -3,7 +3,7 @@ import { sql } from '@payloadcms/db-postgres'
 import config from '@payload-config'
 import { recipientFromToken } from '@/lib/dashboardSession.ts'
 import { readCookie, SESSION_COOKIE } from '@/lib/staffAuth.ts'
-import { mediaUrl, normalizePhone } from '@/lib/telegram.ts'
+import { mediaUrl, normalizePhone, phoneCandidates } from '@/lib/telegram.ts'
 import { isEmptyEval, isEmptyHotline } from '@/lib/evalFlow.ts'
 import { itemName } from '@/lib/itemName.ts'
 import { CATEGORY_LABEL } from '@/lib/telegram.ts'
@@ -27,14 +27,14 @@ async function relatedByPhone(
   const digits = normalizePhone(phone)
   if (!digits) return []
 
-  // Шукаємо за останніми 9 цифрами прямо в базі (contains), а не вичитуємо
-  // по 300 рядків із трьох колекцій і фільтруємо в пам'яті на кожен клік —
-  // це й було справжньою причиною затримки при відкритті картки.
-  const where = { phone: { contains: digits } }
+  // Звужуємо в базі за останніми цифрами (phoneCandidates), точний збіг —
+  // normalizePhone нижче. Раніше шукали contains за дев'ятьма цифрами, і
+  // номери, записані з пробілами й дужками, сюди не потрапляли.
+  const where = phoneCandidates(digits)
   const [evalRes, hotlineRes, bookingRes] = await Promise.all([
-    payload.find({ collection: 'eval-requests', where, limit: 20, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
-    payload.find({ collection: 'hotline-chats', where, limit: 20, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
-    payload.find({ collection: 'bookings', where, limit: 20, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
+    payload.find({ collection: 'eval-requests', where, limit: 1000, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
+    payload.find({ collection: 'hotline-chats', where, limit: 1000, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
+    payload.find({ collection: 'bookings', where, limit: 1000, depth: 0, overrideAccess: true, sort: '-createdAt', pagination: false }),
   ])
 
   const related: Related[] = []

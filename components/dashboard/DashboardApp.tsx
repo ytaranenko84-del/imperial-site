@@ -534,13 +534,24 @@ export default function DashboardApp({ me }: { me: { id: string; title: string; 
   const loadedOnceRef = useRef(false)
   const prevUnreadKeysRef = useRef<Set<string>>(new Set())
 
+  /*
+   * Кожен запит списку має номер. Відповідь застосовуємо, лише якщо після неї
+   * не стартував новіший запит і пошук досі той самий: на телефоні після
+   * повернення з фону відповіді приходили не по черзі, і старий результат
+   * пошуку (часто порожній) лягав поверх свіжого списку — «пропадали всі
+   * заявки», доки програму не перезапустити.
+   */
+  const loadSeqRef = useRef(0)
   const loadItems = useCallback(async (query: string) => {
-    const res = await fetch(`/api/dashboard/items${query ? `?q=${encodeURIComponent(query)}` : ''}`)
+    const seq = ++loadSeqRef.current
+    const res = await fetch(`/api/dashboard/items${query ? `?q=${encodeURIComponent(query)}` : ''}`).catch(() => null)
+    if (!res) return
     if (res.status === 401) {
       window.location.reload()
       return
     }
     const json = await res.json().catch(() => null)
+    if (seq !== loadSeqRef.current || query !== qRef.current) return
     if (json?.items) {
       setItems(json.items)
       // Сервер завжди свіжий (API — не статика), а код вкладки лишається
@@ -596,6 +607,18 @@ export default function DashboardApp({ me }: { me: { id: string; title: string; 
     const t = setInterval(() => loadItems(q), POLL_MS)
     return () => clearInterval(t)
   }, [q, loadItems])
+
+  // Повернулись у програму (телефон розблокували, перемкнулись з іншої) — список
+  // одразу свіжий, без чекання наступного опитування
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') loadItems(qRef.current) }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('pageshow', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('pageshow', onVisible)
+    }
+  }, [loadItems])
 
   useEffect(() => {
     const t = setTimeout(() => loadItems(q), 300)
@@ -1082,6 +1105,8 @@ export default function DashboardApp({ me }: { me: { id: string; title: string; 
           <input
             className="dw-search"
             placeholder="Пошук за ім’ям, телефоном, №…"
+            type="search"
+            autoComplete="off"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -1181,6 +1206,14 @@ export default function DashboardApp({ me }: { me: { id: string; title: string; 
             <h2>{channel === 'all' ? 'Усі канали' : `${CHANNEL_ICON[channel]} ${CHANNEL_LABEL[channel]}`}</h2>
             <span className="dw-n">{filtered.length}</span>
           </div>
+          {/* Пошук живе в бічному меню — на телефоні воно закрите, тож показуємо
+              тут, що список відфільтровано, і даємо скинути одним дотиком */}
+          {q.trim() && (
+            <div className="dw-qbar">
+              <span>Пошук: «{q.trim()}»</span>
+              <button type="button" onClick={() => setQ('')}>✕ Скинути</button>
+            </div>
+          )}
           <div className="dw-netbar" role="group" aria-label="Мережа">
             <button type="button" className={net === 'all' ? 'on' : ''} onClick={() => setNet('all')}>Усі</button>
             <button type="button" className={net === 'imperial' ? 'on' : ''} onClick={() => setNet('imperial')}>
@@ -1241,7 +1274,16 @@ export default function DashboardApp({ me }: { me: { id: string; title: string; 
                 </div>
               </button>
             ))}
-            {items && !filtered.length && <p className="dw-empty">Немає заявок за цим фільтром</p>}
+            {items && !filtered.length && (
+              <div className="dw-empty">
+                <p>Немає заявок за цим фільтром</p>
+                {(q || filter !== 'all' || channel !== 'all' || period !== 'all' || net !== 'all') && (
+                  <button type="button" className="dw-reset" onClick={() => {
+                    setQ(''); setFilter('all'); setChannel('all'); setPeriod('all'); setNet('all')
+                  }}>Скинути всі фільтри</button>
+                )}
+              </div>
+            )}
           </div>
         </section>
 
