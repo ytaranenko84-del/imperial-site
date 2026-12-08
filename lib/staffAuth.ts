@@ -15,6 +15,10 @@ export const VERIFIER_COOKIE = 'imperial_staff_verifier'
 const SESSION_MAX_AGE_SEC = 30 * 24 * 3600
 /** Не частіше, ніж раз на добу, видаємо свіжу куку — щоб не слати її на кожне опитування */
 const SESSION_REFRESH_AFTER_SEC = 24 * 3600
+/** Перехідне вікно зі старих річних сесій — до 15.12.2026 включно; після цієї дати блок можна прибрати */
+const LEGACY_CUTOVER_MS = Date.UTC(2026, 11, 8, 15, 0)
+const LEGACY_GRACE_UNTIL_MS = Date.UTC(2026, 11, 15, 22, 0)
+const LEGACY_MAX_AGE_SEC = 365 * 24 * 3600
 const VERIFIER_MAX_AGE_SEC = 10 * 60
 
 function secret(): string {
@@ -47,7 +51,15 @@ export function verifySessionToken(token: string | undefined | null): string | n
   const expected = sign(`${recipientId}.${issuedAt}`)
   if (!safeEqual(expected, sig)) return null
   const age = (Date.now() - Number(issuedAt)) / 1000
-  if (!Number.isFinite(age) || age < 0 || age > SESSION_MAX_AGE_SEC) return null
+  if (!Number.isFinite(age) || age < 0) return null
+  if (age > SESSION_MAX_AGE_SEC) {
+    // Перехід з річної сесії: куки, видані до зміни, ще тиждень приймаємо —
+    // хто працює, отримає свіжу 30-денну при першому ж відкритті й нічого не
+    // помітить; на покинутих пристроях старий вхід згасне разом з цим вікном.
+    const legacy = Number(issuedAt) < LEGACY_CUTOVER_MS && Date.now() < LEGACY_GRACE_UNTIL_MS
+      && age <= LEGACY_MAX_AGE_SEC
+    if (!legacy) return null
+  }
   return recipientId
 }
 
