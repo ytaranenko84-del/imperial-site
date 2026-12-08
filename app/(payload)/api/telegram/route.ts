@@ -803,6 +803,11 @@ async function handleUpdate(req: Request, net: Network) {
 
   // ── бота додали в групу або прибрали з неї (група оцінок — лише бот Імперіалу) ──
   if (update.my_chat_member) {
+    // Особистий чат: клієнт заблокував або розблокував бота — лише облік, для обох ботів
+    if (update.my_chat_member.chat.type === 'private') {
+      await noteClientBlock(payload, update.my_chat_member).catch((e) => console.error('client block', e))
+      return Response.json({ ok: true })
+    }
     if (net === 'top') return Response.json({ ok: true })
     try {
       await handleGroupMembership(payload, update.my_chat_member)
@@ -1764,6 +1769,51 @@ async function bindSiteRequestsByPhone(payload: Awaited<ReturnType<typeof getPay
  * Привʼязати може лише той, хто вже підтвердив себе робочим номером: інакше
  * будь-хто додав би бота у свою групу й отримував копії заявок.
  */
+/**
+ * Клієнт заблокував бота («kicked») або повернувся («member»). Нічого не
+ * робимо, лише пишемо подію в службовий журнал: коли це сталось, у якому
+ * зверненні, хто писав останнім, скільки минуло і що саме було останнім
+ * повідомленням. З цього видно, після яких відповідей люди йдуть.
+ */
+async function noteClientBlock(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  ev: TgChatMember,
+) {
+  const status = ev.new_chat_member?.status || ''
+  if (status !== 'kicked' && status !== 'member') return
+  const chat = String(ev.chat.id)
+  // співробітники теж у особистому чаті з ботом — їх у статистику клієнтів не беремо
+  if (await isRecipientChat(payload, chat)) return
+  if (status === 'member') {
+    await logBotEvent(payload, chat, 'bot_unblocked')
+    return
+  }
+
+  type Doc = { id: string | number; updatedAt?: string; thread?: { from?: string; text?: string; at?: string }[] }
+  const find = (collection: 'eval-requests' | 'hotline-chats') => payload.find({
+    collection, limit: 1, depth: 0, overrideAccess: true, pagination: false, sort: '-updatedAt',
+    where: { and: [{ clientChat: { equals: chat } }, netWhere(currentNet())] },
+  }).then((r) => r.docs[0] as unknown as Doc | undefined).catch(() => undefined)
+  const [ev1, ho1] = await Promise.all([find('eval-requests'), find('hotline-chats')])
+  const at = (d?: Doc) => (d?.updatedAt ? new Date(d.updatedAt).getTime() : -1)
+  const kind = at(ev1) >= at(ho1) ? 'eval' : 'hotline'
+  const doc = kind === 'eval' ? ev1 : ho1
+  if (!doc) {
+    await logBotEvent(payload, chat, 'bot_blocked', 'без звернень')
+    return
+  }
+  const last = (doc.thread || []).slice(-1)[0]
+  const mins = last?.at ? Math.max(0, Math.round((Date.now() - new Date(last.at).getTime()) / 60_000)) : null
+  const who = !last ? 'без переписки' : last.from === 'клієнт' ? 'після свого повідомлення' : 'після відповіді команди'
+  const detail = [
+    `${kind}:${doc.id}`,
+    who,
+    mins != null ? `${mins} хв` : '',
+    last?.text ? `«${String(last.text).replace(/\s+/g, ' ').slice(0, 140)}»` : '',
+  ].filter(Boolean).join(' · ')
+  await logBotEvent(payload, chat, 'bot_blocked', detail)
+}
+
 async function handleGroupMembership(
   payload: Awaited<ReturnType<typeof getPayload>>,
   ev: TgChatMember,
