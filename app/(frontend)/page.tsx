@@ -182,7 +182,7 @@ const T = {
     hotlineLbl: 'Гаряча лінія',
     footServices: 'Послуги', footLoan: 'Кредит під заставу', footOnline: 'Онлайн-оцінка',
     footCompany: 'Компанія', footAbout: 'Про ломбард', footSituations: 'Життєві ситуації',
-    footContacts: 'Контакти', footStaff: 'Вхід для співробітників', footNews: 'Новини та акції',
+    footContacts: 'Контакти', footNews: 'Новини та акції',
     legal: (max: string, minDays: number, maxDays: number) =>
       `Максимальна річна ставка — до ${max}% річних з урахуванням усіх обов'язкових платежів. Строк застави — від ${minDays} до ${maxDays} днів; далі річ перезакладається: клієнт сплачує відсотки, і договір продовжується. Розрахунок у калькуляторі є попереднім: остаточну суму визначає оцінювач після огляду виробу.`,
   },
@@ -207,7 +207,7 @@ const T = {
     hotlineLbl: 'Горячая линия',
     footServices: 'Услуги', footLoan: 'Кредит под залог', footOnline: 'Онлайн-оценка',
     footCompany: 'Компания', footAbout: 'О ломбарде', footSituations: 'Жизненные ситуации',
-    footContacts: 'Контакты', footStaff: 'Вход для сотрудников', footNews: 'Новости и акции',
+    footContacts: 'Контакты', footNews: 'Новости и акции',
     legal: (max: string, minDays: number, maxDays: number) =>
       `Максимальная годовая ставка — до ${max}% годовых с учётом всех обязательных платежей. Срок залога — от ${minDays} до ${maxDays} дней; далее вещь перезакладывается: клиент оплачивает проценты, и договор продлевается. Расчёт в калькуляторе является предварительным: окончательную сумму определяет оценщик после осмотра изделия.`,
   },
@@ -454,7 +454,6 @@ export async function HomePage({ locale }: { locale: L }) {
                 <li><a href={withLocale('/pro-nas', locale)}>{t.footAbout}</a></li>
                 <li><a href="#sits">{t.footSituations}</a></li>
                 <li><a href={withLocale('/viddilennya', locale)}>{t.footContacts}</a></li>
-                <li><a href="/admin">{t.footStaff}</a></li>
               </ul>
             </div>
           </div>
