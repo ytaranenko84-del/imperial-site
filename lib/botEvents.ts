@@ -9,7 +9,7 @@ import { currentNet, type Network } from './network.ts'
 export async function logBotEvent(
   payload: Awaited<ReturnType<typeof getPayload>>,
   chatId: string,
-  eventType: 'start' | 'menu_click' | 'contact_shared' | 'form_completed' | 'item_question',
+  eventType: 'start' | 'menu_click' | 'contact_shared' | 'form_completed' | 'item_question' | 'offhours_notice',
   detail?: string,
 ) {
   try {

@@ -95,10 +95,12 @@ export const Settings: GlobalConfig = {
         {
           label: 'Чат',
           fields: [
-            { name: 'chatFrom', type: 'text', label: 'Онлайн з', defaultValue: '09:00' },
+            { name: 'chatFrom', type: 'text', label: 'Онлайн з', defaultValue: '09:00',
+              admin: { description: 'Робочий час за Києвом, щодня. Поза ним бот раз за ніч відповідає клієнту текстом нижче' } },
             { name: 'chatTo', type: 'text', label: 'Онлайн до', defaultValue: '20:00' },
             { name: 'chatOffline', type: 'textarea', label: 'Відповідь поза графіком', localized: true,
-              defaultValue: 'Ми зараз офлайн. Залиште контакт — відповімо зранку.' },
+              defaultValue: 'Ми зараз офлайн. Залиште контакт — відповімо зранку.',
+              admin: { description: 'Автовідповідь у боті по оцінці й гарячій лінії. {from} і {to} замінюються на години вище. Без {from} у тексті бот бере стандартний текст.' } },
           ],
         },
         {

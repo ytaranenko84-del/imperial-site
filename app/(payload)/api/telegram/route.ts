@@ -15,6 +15,7 @@ import {
 import { onixClientByPhone, onixClientInfo, tierEmoji, tierLabel } from '@/lib/onix.ts'
 import { DEPT_LABEL, followTransfer } from '@/lib/transfer.ts'
 import { kyivShort, kyivWhen } from '@/lib/kyiv.ts'
+import { offHoursNow, shouldSendOffHours, type OffHours } from '@/lib/offHours.ts'
 
 /**
  * Приймання подій від Telegram.
@@ -2132,6 +2133,22 @@ async function dispatchClientMessage(
   })
 }
 
+/**
+ * Неробочий час: одне коротке «відповімо в робочий час» на клієнта за ніч.
+ * Заявка при цьому йде команді як завжди — це лише відповідь клієнту.
+ */
+async function offHoursReply(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  chat: string,
+  off: OffHours | null,
+  thread?: { from?: string; at?: string }[] | null,
+) {
+  if (!off || !chat) return
+  if (!(await shouldSendOffHours(payload, chat, off, thread))) return
+  await logBotEvent(payload, chat, 'offhours_notice')
+  await send({ chat, text: off.text, replyMarkup: clientMenu() }).catch(() => {})
+}
+
 type HotlineDoc = { id: string | number; clientChat?: string; name?: string; phone?: string
   status?: string; kind?: string; thread?: { from: string; text: string; at: string; photo?: number | null }[]
   transfers?: unknown[] }
@@ -2202,14 +2219,19 @@ async function appendHotline(
     if (!(doc.transfers || []).length) await logBotEvent(payload, String(doc.clientChat), 'form_completed', kind)
   }
 
+  // Гаряча лінія в неробочий час: замість «оператор незабаром напише» — чесне
+  // «відповімо в робочий час», один раз за ніч. Відгуки лишаються як були.
+  const off = kind === 'review' ? null : await offHoursNow(payload)
+
   // Передане звернення: клієнту вже написали, куди передали, — не повторюємо
-  if ((doc.status || 'new') === 'new' && !(doc.transfers || []).length) {
+  if (!off && (doc.status || 'new') === 'new' && !(doc.transfers || []).length) {
     await send({
       chat: String(doc.clientChat),
       text: FIRST_ACK[kind] || FIRST_ACK.hotline,
       replyMarkup: clientMenu(),
     })
   }
+  await offHoursReply(payload, String(doc.clientChat || ''), off, thread)
 }
 
 type EvalDraft = { id: string | number; clientChat?: string; category?: string; brand?: string
@@ -2250,14 +2272,19 @@ async function appendOtsinka(
   })
   // Кнопка «Оцінка речі» створює порожню чернетку — заявкою вона стає лише тут,
   // у момент першого реального опису чи фото.
+  const off = await offHoursNow(payload)
   if (isFirst && doc.clientChat) {
     await logBotEvent(payload, doc.clientChat, 'form_completed', 'otsinka')
     await send({
       chat: String(doc.clientChat),
-      text: `Дякуємо! Створили заявку <b>№${doc.id}</b> — оцінювач скоро відповість. Можете надіслати ще фото чи деталі — додамо до неї.`,
+      // уночі «скоро відповість» — неправда: про час відповіді скаже автовідповідь нижче
+      text: off
+        ? `Дякуємо! Створили заявку <b>№${doc.id}</b>. Можете надіслати ще фото чи деталі — додамо до неї.`
+        : `Дякуємо! Створили заявку <b>№${doc.id}</b> — оцінювач скоро відповість. Можете надіслати ще фото чи деталі — додамо до неї.`,
       replyMarkup: clientMenu(),
     }).catch(() => {})
   }
+  await offHoursReply(payload, String(doc.clientChat || ''), off, doc.thread)
 
   const { recipientsFor, evalCard, mediaUrl, sendPhotos } = await import('@/lib/telegram.ts')
   const chats = await recipientsFor(payload, 'other')
@@ -2345,6 +2372,12 @@ async function noteClientMessage(
       text: `${cardTag(currentNet())}<b>Заявка №${doc.id}</b> · клієнт відповів:\n${esc(entryText)}`,
     }).catch(() => {})
     if (photo) await staffPhoto(target, photo.fileId, mediaFile)
+  }
+
+  // Неробочий час — раз за ніч кажемо, коли відповімо. На «дякую» в закритій
+  // заявці не відповідаємо: розмову клієнт завершив сам.
+  if (!(closed && !reopen)) {
+    await offHoursReply(payload, String(doc.clientChat || ''), await offHoursNow(payload), prevThread)
   }
 
   /*
