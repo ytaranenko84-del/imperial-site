@@ -2,12 +2,19 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 /**
  * Сесія робочого столу: підписана кука, а не пароль — вхід підтверджує
- * бот, а браузер після цього просто «пам'ятає» співробітника довго,
- * як у WhatsApp Web, поки той сам не натисне «Вийти».
+ * бот, а браузер після цього «пам'ятає» співробітника.
+ *
+ * Строк — 30 днів від останнього користування: поки людина відкриває робочий
+ * стіл, кука раз на добу тихо оновлюється (refreshedSessionCookie), а забутий
+ * чи загублений пристрій сам втрачає доступ за місяць. До 08.12.2026 сесія
+ * жила рік без продовження — загублений телефон лишався з доступом до
+ * телефонів клієнтів аж до вимкнення співробітника.
  */
 export const SESSION_COOKIE = 'imperial_staff'
 export const VERIFIER_COOKIE = 'imperial_staff_verifier'
-const SESSION_MAX_AGE_SEC = 365 * 24 * 3600
+const SESSION_MAX_AGE_SEC = 30 * 24 * 3600
+/** Не частіше, ніж раз на добу, видаємо свіжу куку — щоб не слати її на кожне опитування */
+const SESSION_REFRESH_AFTER_SEC = 24 * 3600
 const VERIFIER_MAX_AGE_SEC = 10 * 60
 
 function secret(): string {
@@ -42,6 +49,18 @@ export function verifySessionToken(token: string | undefined | null): string | n
   const age = (Date.now() - Number(issuedAt)) / 1000
   if (!Number.isFinite(age) || age < 0 || age > SESSION_MAX_AGE_SEC) return null
   return recipientId
+}
+
+/**
+ * Свіжа кука для чинної сесії, якщо їй більше доби; інакше null.
+ * Викликати там, де робочий стіл і так регулярно ходить на сервер.
+ */
+export function refreshedSessionCookie(token: string | undefined | null): string | null {
+  const recipientId = verifySessionToken(token)
+  if (!recipientId || !token) return null
+  const issuedAt = Number(token.split('.')[1])
+  if ((Date.now() - issuedAt) / 1000 < SESSION_REFRESH_AFTER_SEC) return null
+  return sessionCookieHeader(createSessionToken(recipientId))
 }
 
 export function sessionCookieHeader(token: string): string {

@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { recipientFromToken } from '@/lib/dashboardSession.ts'
-import { readCookie, SESSION_COOKIE } from '@/lib/staffAuth.ts'
+import { readCookie, refreshedSessionCookie, SESSION_COOKIE } from '@/lib/staffAuth.ts'
 import { normalizePhone } from '@/lib/telegram.ts'
 import { itemName } from '@/lib/itemName.ts'
 import { clientClosedConversation, isEmptyEval, isEmptyHotline } from '@/lib/evalFlow.ts'
@@ -340,7 +340,8 @@ async function loadAllItems(payload: Awaited<ReturnType<typeof getPayload>>): Pr
 
 export async function GET(req: Request) {
   const payload = await getPayload({ config })
-  const me = await recipientFromToken(payload, readCookie(req.headers.get('cookie'), SESSION_COOKIE))
+  const sessionToken = readCookie(req.headers.get('cookie'), SESSION_COOKIE)
+  const me = await recipientFromToken(payload, sessionToken)
   if (!me) return Response.json({ error: 'Потрібен вхід' }, { status: 401 })
 
   const url = new URL(req.url)
@@ -366,5 +367,10 @@ export async function GET(req: Request) {
         || (qDigits.length >= 3 && normalizePhone(it.phone).includes(qDigits)))
     : items
 
-  return Response.json({ me: { id: me.id, title: me.title }, items: filtered, version: process.env.BUILD_ID || '' })
+  // Список опитується постійно — тут і продовжуємо сесію активного співробітника (раз на добу)
+  const fresh = refreshedSessionCookie(sessionToken)
+  return Response.json(
+    { me: { id: me.id, title: me.title }, items: filtered, version: process.env.BUILD_ID || '' },
+    fresh ? { headers: { 'set-cookie': fresh } } : undefined,
+  )
 }
