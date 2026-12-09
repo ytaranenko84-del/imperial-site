@@ -17,9 +17,9 @@ const link = (value: string | null | undefined) =>
  */
 const GA_ID = /^G-[A-Z0-9]{4,20}$/
 const gaId = (value: string | null | undefined) =>
-  !value || GA_ID.test(value.trim())
+  !value || value.trim().split(/[\s,;]+/).every((v) => GA_ID.test(v))
     ? true
-    : 'Формат: G-XXXXXXXXXX (з analytics.google.com)'
+    : 'Формат: G-XXXXXXXXXX (з analytics.google.com); кілька — через кому'
 
 const CLARITY_ID = /^[a-z0-9]{6,20}$/i
 const clarityId = (value: string | null | undefined) =>
@@ -108,7 +108,7 @@ export const Settings: GlobalConfig = {
           fields: [
             { name: 'gaMeasurementId', type: 'text', label: 'GA4 Measurement ID', validate: gaId,
               admin: { description: 'З analytics.google.com → Адміністрування → Потоки даних → '
-                + 'ваш потік. Вигляд: G-XXXXXXXXXX. Поки поле порожнє, лічильник на сайт не '
+                + 'ваш потік. Вигляд: G-XXXXXXXXXX (кілька ресурсів — через кому). Поки поле порожнє, лічильник на сайт не '
                 + 'вантажиться взагалі' } },
             { name: 'clarityId', type: 'text', label: 'Microsoft Clarity Project ID', validate: clarityId,
               admin: { description: 'З clarity.microsoft.com → Settings → Setup → код проєкту. '

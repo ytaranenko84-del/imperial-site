@@ -7,12 +7,45 @@
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void
+    clarity?: (...args: unknown[]) => void
   }
+}
+
+/**
+ * Та сама подія — ще й у Clarity: тоді в записах сесій одним фільтром видно
+ * тих, хто подзвонив / залишив заявку / пішов у бот (і тих, хто не дійшов).
+ */
+function clarityEvent(name: string) {
+  try { window.clarity?.('event', name) } catch { /* лічильник не має ламати сайт */ }
 }
 
 export function trackLead(method: string) {
   if (typeof window === 'undefined') return
   window.gtag?.('event', 'generate_lead', { method })
+  clarityEvent('generate_lead')
+}
+
+/**
+ * Клік по номеру телефону чи посиланню на месенджер — будь-де на сайті.
+ * GA4 сам рахує лише переходи на інші сайти, а tel: — ні, тож дзвінки з
+ * сайту без цього не видно взагалі. Ловимо одним слухачем на документі:
+ * так враховуються й номери, що з'являються пізніше (картка відділення на мапі).
+ */
+export function trackContactClick(href: string, el: Element) {
+  const zone = el.closest('[data-track], header, nav, footer, section, .mabar, .pop')
+  const location = (zone?.getAttribute('data-track') || zone?.className?.toString().split(' ')[0]
+    || zone?.tagName.toLowerCase() || 'page').slice(0, 40)
+  if (href.startsWith('tel:')) {
+    window.gtag?.('event', 'phone_click', { location, phone: href.slice(4).replace(/[^\d+]/g, '').slice(-10) })
+    clarityEvent('phone_click')
+    return
+  }
+  const messenger = /(^|\/\/)(t\.me|telegram\.me)\//i.test(href) || href.startsWith('tg:') ? 'telegram'
+    : href.startsWith('viber:') || /viber\.(com|click)/i.test(href) ? 'viber' : null
+  if (messenger) {
+    window.gtag?.('event', 'messenger_click', { location, messenger })
+    clarityEvent(`${messenger}_click`)
+  }
 }
 
 /** Клік по кнопці «Оцінка» чи переходу в Telegram — ще до будь-якої форми. */
