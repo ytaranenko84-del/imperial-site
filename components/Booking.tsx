@@ -1,6 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { normalizeUaMobile, PHONE_ERROR_RU, PHONE_ERROR_UK } from '@/lib/phoneUa.ts'
 import { trackCta, trackFormStart, trackLead } from '@/lib/analytics.ts'
 import { createPortal } from 'react-dom'
 import 'leaflet/dist/leaflet.css'
@@ -44,7 +45,7 @@ const BT = {
     agree: 'Погоджуюсь на обробку персональних даних. Бронь фіксує оцінку, а не готівку: остаточна сума визначається після огляду виробу.',
     sending: 'Надсилаємо…', send: 'Надіслати заявку',
     fine: 'Сума тримається 24 години. Заявка одразу з’явиться у відділенні.',
-    errFallback: 'Не вдалося надіслати заявку',
+    errFallback: 'Не вдалося надіслати заявку', errPhone: PHONE_ERROR_UK,
     doneTitle: 'Суму заброньовано на 24 години',
     doneText: (amount: string, till: string | null) =>
       <>Оцінка <b>{amount} грн</b>{till ? <> зафіксована до <b>{till}</b></> : null}. Приходьте у зручний час — телефонувати не будемо, хіба що знадобиться уточнення.</>,
@@ -71,7 +72,7 @@ const BT = {
     agree: 'Соглашаюсь на обработку персональных данных. Бронь фиксирует оценку, а не наличные: окончательная сумма определяется после осмотра изделия.',
     sending: 'Отправляем…', send: 'Отправить заявку',
     fine: 'Сумма держится 24 часа. Заявка сразу появится в отделении.',
-    errFallback: 'Не удалось отправить заявку',
+    errFallback: 'Не удалось отправить заявку', errPhone: PHONE_ERROR_RU,
     doneTitle: 'Сумма забронирована на 24 часа',
     doneText: (amount: string, till: string | null) =>
       <>Оценка <b>{amount} грн</b>{till ? <> зафиксирована до <b>{till}</b></> : null}. Приходите в удобное время — звонить не будем, разве что понадобится уточнение.</>,
@@ -209,6 +210,7 @@ export default function Booking({ branches, calc, locale = 'uk' }: { branches: B
     e.preventDefault()
     setError(null)
     const form = new FormData(e.currentTarget)
+    if (!normalizeUaMobile(form.get('phone'))) { setError(bt.errPhone); return }
     setState('sending')
     try {
       const res = await fetch('/api/booking', {

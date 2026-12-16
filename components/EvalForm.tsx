@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 
+import { normalizeUaMobile, PHONE_ERROR_RU, PHONE_ERROR_UK } from '@/lib/phoneUa.ts'
 import { trackCta, trackFormStart, trackFormStep, trackLead } from '@/lib/analytics.ts'
 import { compressImage } from '@/lib/compress-image.ts'
 
@@ -24,7 +25,7 @@ const EF = {
     agree: 'Погоджуюсь на обробку персональних даних. Оцінка за фото попередня; остаточну суму визначає оцінювач після огляду речі.',
     sending: 'Надсилаємо…', send: 'Надіслати на оцінку', compressing: 'Обробляємо фото…',
     fine: 'Відповідь протягом робочого дня. Нічого везти не треба — спершу фото.',
-    errFallback: 'Не вдалося надіслати заявку',
+    errFallback: 'Не вдалося надіслати заявку', errPhone: PHONE_ERROR_UK,
     doneTitle: 'Заявку прийнято',
     doneText: 'Фахівець відповість протягом робочого дня на вказаний номер. Якщо питання термінове — телефонуйте на гарячу лінію.',
     tgLink: 'Отримати відповідь у Telegram',
@@ -45,7 +46,7 @@ const EF = {
     agree: 'Соглашаюсь на обработку персональных данных. Оценка по фото предварительная; окончательную сумму определяет оценщик после осмотра вещи.',
     sending: 'Отправляем…', send: 'Отправить на оценку', compressing: 'Обрабатываем фото…',
     fine: 'Ответ в течение рабочего дня. Ничего везти не нужно — сначала фото.',
-    errFallback: 'Не удалось отправить заявку',
+    errFallback: 'Не удалось отправить заявку', errPhone: PHONE_ERROR_RU,
     doneTitle: 'Заявка принята',
     doneText: 'Специалист ответит в течение рабочего дня на указанный номер. Если вопрос срочный — звоните на горячую линию.',
     tgLink: 'Получить ответ в Telegram',
@@ -107,6 +108,7 @@ export default function EvalForm({ category, shots, example, brands, locale = 'u
     setError(null)
     const form = formRef.current
     if (!form) return
+    if (!normalizeUaMobile(new FormData(form).get('phone'))) { setError(ef.errPhone); return }
 
     setState('sending')
     try {

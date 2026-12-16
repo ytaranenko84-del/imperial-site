@@ -1,4 +1,5 @@
 import { getPayload } from 'payload'
+import { normalizeUaMobile, PHONE_ERROR_UK } from '@/lib/phoneUa.ts'
 import config from '@payload-config'
 import { onixClientInfo } from '@/lib/onix.ts'
 import { EVAL_CATEGORIES } from '@/collections/EvalRequests.ts'
@@ -117,18 +118,20 @@ export async function POST(req: Request) {
 
   const category = text(form.get('category'), 20)
   const name = text(form.get('name'), 120)
-  const phone = text(form.get('phone'), 40)
+  const rawPhone = text(form.get('phone'), 40)
+  // Лише український мобільний, у вигляді +380XXXXXXXXX (lib/phoneUa.ts)
+  const phone = normalizeUaMobile(rawPhone) || ''
   const brand = text(form.get('brand'), 80)
   const model = text(form.get('model'), 120)
 
   if (!KEYS.includes(category)) {
     return Response.json({ error: 'Невідомий напрямок оцінки' }, { status: 422 })
   }
-  if (!name || !phone) {
+  if (!name || !rawPhone) {
     return Response.json({ error: 'Заповніть ім’я і телефон' }, { status: 422 })
   }
-  if (phone.replace(/\D/g, '').length < 9) {
-    return Response.json({ error: 'Перевірте номер телефону' }, { status: 422 })
+  if (!phone) {
+    return Response.json({ error: PHONE_ERROR_UK }, { status: 422 })
   }
   if (!brand && !model) {
     return Response.json({ error: 'Напишіть марку або модель' }, { status: 422 })

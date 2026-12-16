@@ -1,4 +1,5 @@
 import { getPayload } from 'payload'
+import { normalizeUaMobile, PHONE_ERROR_UK } from '@/lib/phoneUa.ts'
 import config from '@payload-config'
 import { bookingCard, send, token as botToken } from '@/lib/telegram.ts'
 import { clientIp, recordAccepted, recordHit, tooManyRequests } from '@/lib/ratelimit.ts'
@@ -58,14 +59,16 @@ export async function POST(req: Request) {
   }
 
   const name = text(body.name, 120)
-  const phone = text(body.phone, 40)
+  const rawPhone = text(body.phone, 40)
+  // Лише український мобільний, у вигляді +380XXXXXXXXX (lib/phoneUa.ts)
+  const phone = normalizeUaMobile(rawPhone) || ''
   const branchId = text(body.branch, 40)
 
-  if (!name || !phone) {
+  if (!name || !rawPhone) {
     return Response.json({ error: 'Заповніть ім’я і телефон' }, { status: 422 })
   }
-  if (phone.replace(/\D/g, '').length < 9) {
-    return Response.json({ error: 'Перевірте номер телефону' }, { status: 422 })
+  if (!phone) {
+    return Response.json({ error: PHONE_ERROR_UK }, { status: 422 })
   }
   if (!branchId) {
     return Response.json({ error: 'Оберіть відділення' }, { status: 422 })

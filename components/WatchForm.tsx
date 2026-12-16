@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 
+import { normalizeUaMobile, PHONE_ERROR_RU, PHONE_ERROR_UK } from '@/lib/phoneUa.ts'
 import { trackCta, trackFormStart, trackFormStep, trackLead } from '@/lib/analytics.ts'
 import { compressImage } from '@/lib/compress-image.ts'
 
@@ -43,7 +44,7 @@ const WT = {
     comment: 'Що ще варто знати', commentPh: 'Обслуговування, заміна деталей, потрібна сума — якщо є побажання',
     agree: 'Погоджуюсь на обробку персональних даних для оцінки. Оцінка за фото попередня; остаточна сума визначається після огляду фахівцем у відділенні.',
     sending: 'Надсилаємо…', send: 'Надіслати на оцінку', compressing: 'Обробляємо фото…',
-    errNoPhotos: 'Додайте хоча б одне фото годинника', errFallback: 'Не вдалося надіслати заявку',
+    errNoPhotos: 'Додайте хоча б одне фото годинника', errFallback: 'Не вдалося надіслати заявку', errPhone: PHONE_ERROR_UK,
     doneTitle: 'Заявку прийнято',
     doneText: 'Фахівець відповість протягом робочого дня на вказаний номер. Якщо питання термінове — телефонуйте на гарячу лінію.',
     tgLink: 'Отримати відповідь у Telegram', tgHint: 'Натисніть, щоб листуватися з оцінювачем у Telegram.',
@@ -62,7 +63,7 @@ const WT = {
     comment: 'Что ещё стоит знать', commentPh: 'Обслуживание, замена деталей, нужная сумма — если есть пожелания',
     agree: 'Соглашаюсь на обработку персональных данных для оценки. Оценка по фото предварительная; окончательная сумма определяется после осмотра специалистом в отделении.',
     sending: 'Отправляем…', send: 'Отправить на оценку', compressing: 'Обрабатываем фото…',
-    errNoPhotos: 'Добавьте хотя бы одно фото часов', errFallback: 'Не удалось отправить заявку',
+    errNoPhotos: 'Добавьте хотя бы одно фото часов', errFallback: 'Не удалось отправить заявку', errPhone: PHONE_ERROR_RU,
     doneTitle: 'Заявка принята',
     doneText: 'Специалист ответит в течение рабочего дня на указанный номер. Если вопрос срочный — звоните на горячую линию.',
     tgLink: 'Получить ответ в Telegram', tgHint: 'Нажмите, чтобы переписываться с оценщиком в Telegram.',
@@ -111,6 +112,7 @@ export default function WatchForm({ brands, locale = 'uk' }: { brands: string[];
 
     const form = formRef.current
     if (!form) return
+    if (!normalizeUaMobile(new FormData(form).get('phone'))) { setError(wt.errPhone); return }
 
     if (Object.keys(photoFiles).length === 0) {
       setError(wt.errNoPhotos)
