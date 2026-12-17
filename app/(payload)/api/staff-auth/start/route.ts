@@ -14,7 +14,7 @@ import { verifierCookieHeader } from '@/lib/staffAuth.ts'
 export async function POST(req: Request) {
   const payload = await getPayload({ config })
   const ip = clientIp(req)
-  const tooMany = await tooManyRequests(payload, 'staff-login', { ip }, { perIp: 20, perSite: 200 })
+  const tooMany = await tooManyRequests(payload, 'staff-login', { ip }, { perIp: 20, perSite: 200, perIpHour: 5 })
   if (tooMany) return Response.json({ error: tooMany }, { status: 429 })
   await recordHit(payload, 'staff-login', { ip })
 

@@ -19,6 +19,13 @@ export type Limits = {
   perIp: number
   /** Скільки за десять хвилин узагалі на цю форму */
   perSite: number
+  /**
+   * Скільки за годину з однієї IP. Хто перевищив — блок цієї IP на цій формі
+   * на blockHours (за замовчуванням добу). Від скриптів, що повільно перебирають
+   * (15.12.2026: 8 броней і 13 спроб входу з одного сервера — під старими межами).
+   */
+  perIpHour?: number
+  blockHours?: number
 }
 
 type Identity = { phone?: string; ip?: string }
@@ -50,6 +57,39 @@ export async function tooManyRequests(
       })
       if (totalDocs >= limits.perPhone) {
         return 'Ми вже отримали ваші заявки з цього номера — зв’яжемось найближчим часом.'
+      }
+    }
+
+    if (identity.ip && limits.perIpHour) {
+      const blockedSince = new Date(Date.now() - (limits.blockHours ?? 24) * 60 * 60 * 1000).toISOString()
+      const blockMsg = 'Забагато запитів з вашої мережі. Спробуйте пізніше або зателефонуйте нам.'
+      const { totalDocs: blocked } = await payload.count({
+        collection: 'rate-limit-hits', overrideAccess: true,
+        where: {
+          and: [
+            { scope: { equals: `${scope}:blocked` } },
+            { ip: { equals: identity.ip } },
+            { createdAt: { greater_than: blockedSince } },
+          ],
+        },
+      })
+      if (blocked > 0) return blockMsg
+      const { totalDocs: lastHour } = await payload.count({
+        collection: 'rate-limit-hits', overrideAccess: true,
+        where: {
+          and: [
+            { scope: { equals: scope } },
+            { ip: { equals: identity.ip } },
+            { createdAt: { greater_than: hourAgo } },
+          ],
+        },
+      })
+      if (lastHour >= limits.perIpHour) {
+        await payload.create({
+          collection: 'rate-limit-hits', overrideAccess: true,
+          data: { scope: `${scope}:blocked`, ip: identity.ip },
+        })
+        return blockMsg
       }
     }
 

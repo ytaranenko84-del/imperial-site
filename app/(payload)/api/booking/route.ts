@@ -79,7 +79,7 @@ export async function POST(req: Request) {
   // а ліміти рахуються окремо — щоб форми однієї мережі не вичерпували ліміт іншої
   const ip = network === 'top' ? (req.headers.get('x-client-ip') || '').slice(0, 64) : clientIp(req)
   const scope = network === 'top' ? 'bookings-top' : 'bookings'
-  const tooMany = await tooManyRequests(payload, scope, { phone, ip }, { perPhone: 5, perIp: 10, perSite: 30 })
+  const tooMany = await tooManyRequests(payload, scope, { phone, ip }, { perPhone: 5, perIp: 10, perSite: 30, perIpHour: 5 })
   if (tooMany) return Response.json({ error: tooMany }, { status: 429 })
   await recordHit(payload, scope, { ip })
 
