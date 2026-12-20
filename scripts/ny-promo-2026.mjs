@@ -8,7 +8,7 @@
  * оновлює той самий матеріал. Після розіграшу — позначити «В архіві» в адмінці:
  * стрічка й блок на головній зникнуть самі, повернеться попередня стрічка.
  */
-process.env.NODE_ENV = 'development'
+process.env.NODE_ENV = 'production' // не 'development': інакше Payload звіряє й пушить схему бази
 const { getPayload } = await import('payload')
 const config = (await import('../payload.config.ts')).default
 const payload = await getPayload({ config })

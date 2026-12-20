@@ -85,7 +85,7 @@ export async function NovynyItemContent({ slug, locale }: { slug: string; locale
             </nav>
 
             {n.cover && (
-              <Image className="nart__cover" src={n.cover.url} alt={n.cover.alt || n.title}
+              <Image className={`nart__cover${n.cover.height > n.cover.width ? ' nart__cover--tall' : ''}`} src={n.cover.url} alt={n.cover.alt || n.title}
                 width={n.cover.width} height={n.cover.height} priority sizes="(min-width: 900px) 68ch, 100vw" />
             )}
 
