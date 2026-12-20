@@ -4,7 +4,7 @@
  *   node --experimental-strip-types scripts/broadcast.mjs \
  *     --network imperial|top --photo /шлях/картинка.jpg --caption /шлях/текст.txt \
  *     --button "Умови акції|https://imperial24.com.ua/ny" [--button "…|…"] \
- *     [--test <chatId>] [--send]
+ *     [--test <chatId>] [--send] [--report <chatId>]
  *
  * Без --send нічого не надсилає клієнтам: лише рахує, скільки отримають.
  * --test <chatId> — надіслати одне повідомлення в указаний чат (перевірити вигляд).
@@ -32,6 +32,7 @@ const buttons = []
 for (let i = 0; i < btns.length; i += 2) buttons.push(btns.slice(i, i + 2))
 const test = opt('--test')
 const doSend = args.includes('--send')
+const report = opt('--report') // чат, куди надіслати підсумок (власнику) — ботом Імперіалу
 
 if (!['imperial', 'top'].includes(network) || !photo || !caption) {
   console.error('потрібні --network imperial|top, --photo і --caption'); process.exit(1)
@@ -86,4 +87,12 @@ for (const chat of chats) {
   await new Promise((r) => setTimeout(r, 60)) // до ~16 повідомлень на секунду — нижче ліміту Telegram
 }
 console.log(`готово: надіслано ${ok}, заблокували бота ${blocked}, інші помилки ${failed}`)
+if (report) {
+  const t = botTokenFor('imperial')
+  const name = network === 'top' ? 'ТОП' : 'Імперіал'
+  await fetch(`${process.env.TELEGRAM_API_ORIGIN || 'https://api.telegram.org'}/bot${t}/sendMessage`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: report, text: `📣 Розсилка в боті ${name} завершена: надіслано ${ok}, заблокували бота ${blocked}, інші помилки ${failed}.` }),
+  }).catch(() => {})
+}
 process.exit(0)
