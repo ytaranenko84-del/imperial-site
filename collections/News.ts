@@ -62,7 +62,7 @@ export const News: CollectionConfig = {
     },
     {
       name: 'body', type: 'textarea', label: 'Текст', required: true, localized: true,
-      admin: { description: 'Порожній рядок — новий абзац. Рядок, що починається з «•» — пункт списку' },
+      admin: { description: 'Порожній рядок — новий абзац. Рядок, що починається з «•» — пункт списку, з «## » — підзаголовок' },
     },
     { name: 'cover', type: 'upload', relationTo: 'media', label: 'Зображення' },
     {

@@ -48,6 +48,9 @@ const nextConfig: NextConfig = {
   // Редиректи зі старих адрес — розділ «Карта редиректів» у routes.md
   async redirects() {
     return [
+      // Коротка адреса новорічної акції для SMS (70 символів): тимчасова, без кешу в браузерах
+      { source: '/ny', destination: '/novyny/novorichni-podarunky', permanent: false },
+      { source: '/ru/ny', destination: '/ru/novyny/novorichni-podarunky', permanent: false },
       // Кожен матеріал зі старого сайту веде на свою нову адресу. Загальне
       // правило нижче ловить решту — переліки й те, чого вже немає.
       // Спершу конкретні адреси, і лише потім загальне правило /ua/* — інакше

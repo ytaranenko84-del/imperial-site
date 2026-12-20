@@ -107,6 +107,11 @@ export async function NovynyItemContent({ slug, locale }: { slug: string; locale
             )}
 
             <NewsBody body={n.body} />
+            {n.kind === 'promo' && !n.archived && (
+              <p className="nart__cta">
+                <a className="pill" href={withLocale('/calc', locale)}>{locale === 'ru' ? 'Узнать сумму залога →' : 'Дізнатися суму застави →'}</a>
+              </p>
+            )}
           </div>
         </article>
 

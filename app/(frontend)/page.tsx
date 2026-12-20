@@ -9,6 +9,7 @@ import { FaqSchema, OrganizationSchema } from '@/components/Schema.tsx'
 import Branches from '@/components/Branches'
 import Social from '@/components/Social'
 import PromoRibbon from '@/components/PromoRibbon'
+import HomePromo from '@/components/HomePromo'
 import TrackedLink from '@/components/TrackedLink.tsx'
 import '@/components/Calculator.css'
 import '@/components/Branches.css'
@@ -310,6 +311,7 @@ export async function HomePage({ locale }: { locale: L }) {
           </div>
 
           <TrackedLink location="home_hero" className="pill start__go" href="#calc">{t.ctaCalc}</TrackedLink>
+          <HomePromo locale={locale} />
           </div>
 
           {/* перший екран займає всю висоту, тож потрібен знак, що сторінка триває */}

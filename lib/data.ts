@@ -207,3 +207,37 @@ export async function getCitySlugs(): Promise<string[]> {
     return []
   }
 }
+
+export type HomePromo = {
+  slug: string
+  title: string
+  text: string
+  cover: { url: string; width: number; height: number; alt: string }
+}
+
+/**
+ * Блок акції на головній: та сама акція, що й у стрічці (найновіша з позначкою
+ * «Показувати стрічкою», не в архіві), але лише якщо в неї є зображення —
+ * акції без картинки обходяться самою стрічкою. Текст — перший абзац «Тексту».
+ */
+export async function getHomePromo(locale: 'uk' | 'ru' = 'uk'): Promise<HomePromo | null> {
+  try {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'news', limit: 1, depth: 1, locale, overrideAccess: true,
+      sort: '-publishedAt',
+      where: { kind: { equals: 'promo' }, pinnedOnHome: { equals: true }, archived: { equals: false } },
+    })
+    const d = docs[0] as Record<string, any> | undefined
+    const c = d?.cover
+    if (!d || !c || typeof c !== 'object' || !c.url) return null
+    const card = c.sizes?.card?.url ? c.sizes.card : c
+    const first = String(d.body || '').split('\n').map((l: string) => l.trim()).find((l: string) => l && !l.startsWith('•') && !l.startsWith('##')) || String(d.lead || '')
+    return {
+      slug: String(d.slug), title: String(d.title || ''), text: first,
+      cover: { url: String(card.url), width: Number(card.width) || 800, height: Number(card.height) || 1130, alt: String(c.alt || d.title || '') },
+    }
+  } catch {
+    return null
+  }
+}
