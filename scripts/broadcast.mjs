@@ -26,7 +26,10 @@ const all = (k) => args.flatMap((a, i) => (a === k ? [args[i + 1]] : []))
 const network = opt('--network')
 const photo = opt('--photo')
 const caption = opt('--caption') ? readFileSync(opt('--caption'), 'utf8').trim() : ''
-const buttons = all('--button').map((b) => { const [text, url] = b.split('|'); return [{ text, url }] })
+// Кнопки — в один ряд (як на макеті); більше двох — по дві в ряд
+const btns = all('--button').map((b) => { const [text, url] = b.split('|'); return { text, url } })
+const buttons = []
+for (let i = 0; i < btns.length; i += 2) buttons.push(btns.slice(i, i + 2))
 const test = opt('--test')
 const doSend = args.includes('--send')
 
