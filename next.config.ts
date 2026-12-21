@@ -49,12 +49,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // Новорічна акція: окрема коротка адреса на кожен канал — у GA видно, звідки прийшли (utm),
-      // а в журналі Caddy — точна кількість переходів. /ny — SMS (70 символів), /nyb — бот, /nyi — Instagram.
+      // а в журналі Caddy — точна кількість переходів. /ny — SMS (70 символів), /nyb — бот, /nyi — Instagram, /nyk — бот особистого кабінету.
       { source: '/ny', destination: '/novyny/novorichni-podarunky?utm_source=sms&utm_medium=sms&utm_campaign=ny2026', permanent: false },
       { source: '/nyb', destination: '/novyny/novorichni-podarunky?utm_source=telegram&utm_medium=bot&utm_campaign=ny2026', permanent: false },
       { source: '/nyi', destination: '/novyny/novorichni-podarunky?utm_source=instagram&utm_medium=social&utm_campaign=ny2026', permanent: false },
       { source: '/ru/ny', destination: '/ru/novyny/novorichni-podarunky?utm_source=sms&utm_medium=sms&utm_campaign=ny2026', permanent: false },
       { source: '/ru/nyb', destination: '/ru/novyny/novorichni-podarunky?utm_source=telegram&utm_medium=bot&utm_campaign=ny2026', permanent: false },
+      { source: '/nyk', destination: '/novyny/novorichni-podarunky?utm_source=kabinet&utm_medium=bot&utm_campaign=ny2026', permanent: false },
+      { source: '/ru/nyk', destination: '/ru/novyny/novorichni-podarunky?utm_source=kabinet&utm_medium=bot&utm_campaign=ny2026', permanent: false },
       // Кожен матеріал зі старого сайту веде на свою нову адресу. Загальне
       // правило нижче ловить решту — переліки й те, чого вже немає.
       // Спершу конкретні адреси, і лише потім загальне правило /ua/* — інакше
