@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
     return [
       // Новорічна акція: окрема коротка адреса на кожен канал — у GA видно, звідки прийшли (utm),
       // а в журналі Caddy — точна кількість переходів. /ny — SMS (70 символів), /nyb — бот, /nyi — Instagram, /nyk — бот особистого кабінету.
+      // Шапка профілю Instagram → головна з міткою (постійне посилання, не акційне).
+      { source: '/ig', destination: '/?utm_source=instagram&utm_medium=bio&utm_campaign=profile', permanent: false },
       { source: '/ny', destination: '/novyny/novorichni-podarunky?utm_source=sms&utm_medium=sms&utm_campaign=ny2026', permanent: false },
       { source: '/nyb', destination: '/novyny/novorichni-podarunky?utm_source=telegram&utm_medium=bot&utm_campaign=ny2026', permanent: false },
       { source: '/nyi', destination: '/novyny/novorichni-podarunky?utm_source=instagram&utm_medium=social&utm_campaign=ny2026', permanent: false },
