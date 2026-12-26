@@ -362,6 +362,21 @@ footer p{font-size:13.5px;color:var(--ink-40);max-width:520px}
 .pcost td:last-child{text-align:right;white-space:nowrap}
 .pcost b{color:var(--red)}
 @media(max-width:760px){.pgrid{grid-template-columns:1fr}.hfine{margin-top:-16px}}
+/* перший екран під ролик «Еней» */
+.hero .lead{margin-bottom:22px}
+.btn-xl{font-size:17px;padding:17px 30px}
+.raf{display:flex;gap:14px;align-items:flex-start;max-width:540px;margin:0 0 28px;padding:16px 18px;border-radius:18px;
+  background:rgba(158,23,20,.06);border:1px solid rgba(158,23,20,.2)}
+.raf-i{font-size:26px;line-height:1.2}
+.raf b{display:block;font-family:var(--fd);font-size:18px;line-height:1.25;color:var(--red)}
+.raf p{font-size:14px;line-height:1.5;color:var(--ink-60);margin-top:4px}
+.hvis img:first-child{height:auto;aspect-ratio:1/1;object-position:50% 60%}
+.hero h1{font-size:clamp(34px,4.6vw,58px)}
+.promo .calc{color:var(--ink);border-color:transparent}
+.promo .calc .cnote{margin:10px 0 0;color:var(--ink-60)}
+.mbar .mtg{flex:1.7}
+@media(max-width:940px){.hvis img:first-child{aspect-ratio:4/3}}
+@media(max-width:760px){.hero{padding-top:96px}.hero .pill{margin-bottom:14px}.h1sub{margin-bottom:10px}.hero .lead{margin-bottom:18px}}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -397,12 +412,44 @@ src="https://www.facebook.com/tr?id=2062992624325059&ev=PageView&noscript=1"
 <section class="hero"><div class="wrap hgrid">
   <div>
     <div class="pill"><span class="dot" id="hdot"></span><span id="hstatus">Три відділення у Полтаві</span></div>
-    <span class="otag">Акція для нових клієнтів · застава золота</span>
     <h1>
-      <span class="ln"><i style="animation-delay:.1s">Гроші під золото</i></span>
-      <span class="ln"><i class="red" style="animation-delay:.22s">0,00&nbsp;грн переплати</i></span>
+      <span class="ln"><i style="animation-delay:.1s">Беремо майже все.</i></span>
+      <span class="ln"><i class="red" style="animation-delay:.22s">Крім коня</i></span>
     </h1>
-    <p class="h1sub">…за перші <b>14 днів</b> — ставка 0,0000001% на день</p>
+    <p class="h1sub">Золото 585 проби — <b>3 300 грн за грам</b></p>
+    <p class="lead">Надішліть фото прикраси, телефона чи іншої речі в Telegram. Оцінювач напише орієнтовну суму прямо в чат, без дзвінків.</p>
+    <div class="hcta">
+      <a class="btn btn-r btn-xl" href="https://t.me/imperialpolbot" target="_blank" rel="noopener" data-tg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9.04 15.47 8.7 20.2c.5 0 .72-.21.98-.47l2.35-2.24 4.87 3.57c.9.5 1.53.24 1.77-.83l3.2-15.02c.32-1.33-.48-1.85-1.35-1.53L1.16 9.9c-1.3.5-1.28 1.22-.22 1.55l4.87 1.52 11.29-7.12c.53-.34 1.02-.15.62.2z"/></svg>
+        Оцінити за фото в Telegram</a>
+      <a class="btn btn-o" href="#where">Найближче відділення →</a>
+    </div>
+    <p class="hfine">У боті натисніть «Старт», оберіть, що оцінюємо, і додайте фото. Остаточну суму називає оцінювач у відділенні, після огляду речі при вас.</p>
+    <div class="raf">
+      <span class="raf-i" aria-hidden="true">🎁</span>
+      <div><b>Розіграш iPhone 17 Pro</b>
+      <p>Здайте золото під заставу від 10 000 грн до 31.01.2027 — і ви берете участь. Правила акції — у відділеннях.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-c="3">0</b><span>відділення в місті</span></div>
+      <div class="stat"><b data-c="6">0</b><span>хвилин на оцінку</span></div>
+      <div class="stat"><b data-c="12">0</b><span>років у Полтаві</span></div>
+      <div class="stat"><b data-c="80" data-suf="%">0</b><span>оцінка від вартості</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="hvis">
+      <img src="/poltava/media/enei.jpg" alt="Еней у ломбарді «Імперіал»: золото й телефон беремо, коня — ні" width="1000" height="1000" fetchpriority="high">
+      <img class="seal" src="/poltava/logo.png" alt="">
+    </div>
+    <div class="ribbon"><div class="rin" id="rin"></div></div>
+  </div>
+</div></section>
+
+<section class="promo" id="promo"><div class="wrap"><div class="pbox">
+  <span class="ptag">Акція для нових клієнтів</span>
+  <h2>Гроші під золото: <em>0,00&nbsp;грн переплати</em> за перші 14 днів</h2>
+  <p>Ставка 0,0000001% на день для тих, хто ще не оформлював застав в «Імперіалі».</p>
     <div class="calc" id="calc">
       <div class="crow">
         <label>Вага золота, г<input id="cw" type="number" inputmode="decimal" min="0.1" max="10000" step="0.1" value="10"></label>
@@ -414,33 +461,8 @@ src="https://www.facebook.com/tr?id=2062992624325059&ev=PageView&noscript=1"
         <div><span>Отримаєте сьогодні</span><b id="cout">до 10 000 грн</b></div>
         <div><span>Переплата за 14 днів</span><b id="cfee">0,00 грн</b></div>
       </div>
-      <p class="cnote">До 3 500 грн за грам 585 проби, інші проби — у перерахунку. За акцією — сума до 10 000 грн. Точну суму називає оцінювач після перевірки ваги й проби при вас.</p>
+      <p class="cnote">3 300 грн за грам 585 проби, інші проби — у перерахунку. За акцією — сума до 10 000 грн. Точну суму називає оцінювач після перевірки ваги й проби при вас.</p>
     </div>
-    <div class="hcta">
-      <a class="btn btn-r" href="https://t.me/imperialpolbot" target="_blank" rel="noopener" data-tg>Закріпити суму в Telegram</a>
-      <a class="btn btn-o" href="#call" data-call>Подзвонити</a>
-      <a class="btn btn-o" href="#where">Найближче відділення →</a>
-    </div>
-    <p class="hfine">Для нових клієнтів — тих, хто ще не оформлював застав в «Імперіалі». З 15-го дня — від 0,6% на день. Також купуємо золото дорого й беремо техніку.</p>
-    <div class="stats">
-      <div class="stat"><b data-c="3">0</b><span>відділення в місті</span></div>
-      <div class="stat"><b data-c="6">0</b><span>хвилин на оцінку</span></div>
-      <div class="stat"><b data-c="12">0</b><span>років у Полтаві</span></div>
-      <div class="stat"><b data-c="80" data-suf="%">0</b><span>оцінка від вартості</span></div>
-    </div>
-  </div>
-  <div>
-    <div class="hvis">
-      <img src="/poltava/media/poster-gold.jpg" alt="Гроші під заставу золота у Полтаві" fetchpriority="high">
-      <img class="seal" src="/poltava/logo.png" alt="">
-    </div>
-    <div class="ribbon"><div class="rin" id="rin"></div></div>
-  </div>
-</div></section>
-
-<section class="promo" id="promo"><div class="wrap"><div class="pbox">
-  <span class="ptag">Акція для нових клієнтів</span>
-  <h2>14 днів під <em>0,0000001%</em> на день — і ще три причини прийти саме до нас</h2>
   <div class="pgrid">
     <div class="pcard"><i>01</i><h3>Сума закріплена на 24 години</h3>
       <p>Надішліть фото золота в Telegram — оцінювач назве суму й кодове слово. Назвіть слово в будь-якому з трьох відділень протягом 24 годин — сума за вами.</p></div>
@@ -637,11 +659,10 @@ src="https://www.facebook.com/tr?id=2062992624325059&ev=PageView&noscript=1"
 </div></footer>
 
 <div class="mbar">
-  <a class="btn btn-r" href="#call" id="mcall" data-call>Подзвонити</a>
-  <a class="btn btn-o hot" href="https://t.me/imperialpolbot" target="_blank" rel="noopener" data-tg>
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.04 15.47 8.7 20.2c.5 0 .72-.21.98-.47l2.35-2.24 4.87 3.57c.9.5 1.53.24 1.77-.83l3.2-15.02c.32-1.33-.48-1.85-1.35-1.53L1.16 9.9c-1.3.5-1.28 1.22-.22 1.55l4.87 1.52 11.29-7.12c.53-.34 1.02-.15.62.2z"/></svg>
-    Оцінка онлайн</a>
-  <a class="btn btn-o" href="#where">Відділення</a>
+  <a class="btn btn-r mtg" href="https://t.me/imperialpolbot" target="_blank" rel="noopener" data-tg>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9.04 15.47 8.7 20.2c.5 0 .72-.21.98-.47l2.35-2.24 4.87 3.57c.9.5 1.53.24 1.77-.83l3.2-15.02c.32-1.33-.48-1.85-1.35-1.53L1.16 9.9c-1.3.5-1.28 1.22-.22 1.55l4.87 1.52 11.29-7.12c.53-.34 1.02-.15.62.2z"/></svg>
+    Оцінити за фото</a>
+  <a class="btn btn-o" href="#call" id="mcall" data-call>Подзвонити</a>
 </div>
 
 <a class="tgfab" href="https://t.me/imperialpolbot" target="_blank" rel="noopener" data-tg aria-label="Написати боту в Telegram" title="Оцінка онлайн у Telegram">
@@ -776,7 +797,7 @@ addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick,{p
     {h:'Вітаю! Схоже на 585°. Яка вага?',w:1300},
     {me:1,h:'4,2 г',w:900},
     {typ:1,w:1100},
-    {h:'Орієнтовно <b>6 300 ₴</b> на руки. Точну суму назве оцінювач — вагу й пробу перевіряємо при вас.',w:2000},
+    {h:'Орієнтовно <b>13 860 ₴</b> на руки. Точну суму назве оцінювач — вагу й пробу перевіряємо при вас.',w:2000},
     {h:'Найближче відкрите зараз: <b>Героїв АТО, 79</b> — до 00:00.',w:3000}
   ];
   let i=0,t=null,running=false;
@@ -796,6 +817,12 @@ addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick,{p
     if(e[0].isIntersecting){ if(!running){running=true;chat.innerHTML='';i=0;step()} }
     else { clearTimeout(t);running=false }
   },{threshold:.2}).observe(chat);
+})();
+
+/* ---------- реклама «Еней»: бот одразу відкриває оцінку й бачить джерело ---------- */
+(function(){
+  if(!/enei/i.test(new URLSearchParams(location.search).get('utm_campaign')||'')) return;
+  document.querySelectorAll('a[href="https://t.me/imperialpolbot"]').forEach(a=>{a.href='https://t.me/imperialpolbot?start=meta_enei'});
 })();
 
 /* ---------- analytics: CTA clicks ---------- */
@@ -850,7 +877,7 @@ addEventListener('load',()=>{
 <script>
 /* ---------- калькулятор застави: ЦІНУ ЗА ГРАМ МІНЯТИ ТУТ ---------- */
 (function(){
-  const PRICE_585 = 3500;          // грн за грам 585 проби (до)
+  const PRICE_585 = 3300;          // грн за грам 585 проби (до)
   const LIMIT = 10000;             // максимальна сума за акцією, грн
   const RATE_DAY = 0.0000001/100;  // 0,0000001% на день
   const DAYS = 14;
