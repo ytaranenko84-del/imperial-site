@@ -57,6 +57,12 @@ const nextConfig: NextConfig = {
       { source: '/ny', destination: '/novyny/novorichni-podarunky?utm_source=sms&utm_medium=sms&utm_campaign=ny2026', permanent: false },
       { source: '/nyb', destination: '/novyny/novorichni-podarunky?utm_source=telegram&utm_medium=bot&utm_campaign=ny2026', permanent: false },
       { source: '/nyi', destination: '/novyny/novorichni-podarunky?utm_source=instagram&utm_medium=social&utm_campaign=ny2026', permanent: false },
+      // Акція «0% для нових клієнтів» (Дніпро, Павлоград)
+      { source: '/0i', destination: '/novyny/nul-novomyklienty?utm_source=instagram&utm_medium=social&utm_campaign=zero2026', permanent: false },
+      { source: '/0f', destination: '/novyny/nul-novomyklienty?utm_source=facebook&utm_medium=social&utm_campaign=zero2026', permanent: false },
+      { source: '/0b', destination: '/novyny/nul-novomyklienty?utm_source=telegram&utm_medium=bot&utm_campaign=zero2026', permanent: false },
+      { source: '/0s', destination: '/novyny/nul-novomyklienty?utm_source=sms&utm_medium=sms&utm_campaign=zero2026', permanent: false },
+      { source: '/0k', destination: '/novyny/nul-novomyklienty?utm_source=kabinet&utm_medium=bot&utm_campaign=zero2026', permanent: false },
       { source: '/ru/ny', destination: '/ru/novyny/novorichni-podarunky?utm_source=sms&utm_medium=sms&utm_campaign=ny2026', permanent: false },
       { source: '/ru/nyb', destination: '/ru/novyny/novorichni-podarunky?utm_source=telegram&utm_medium=bot&utm_campaign=ny2026', permanent: false },
       { source: '/nyk', destination: '/novyny/novorichni-podarunky?utm_source=kabinet&utm_medium=bot&utm_campaign=ny2026', permanent: false },
