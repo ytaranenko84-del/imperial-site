@@ -15,12 +15,12 @@ import Script from 'next/script'
  */
 const CODE = `(function(){
   var K='botsrc', DAY=864e5;
-  function clean(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16)}
+  function clean(v){return String(v||'').toLowerCase().split('').filter(function(ch){return (ch>='a'&&ch<='z')||(ch>='0'&&ch<='9')}).join('').slice(0,16)}
   try{
     var q=new URLSearchParams(location.search), c=q.get('utm_campaign'), s=q.get('utm_source');
     if(c||s){
-      var tag=(c==='ny2026'?'ny':clean(c)||'x')+'_'+(clean(s)||'x');
-      localStorage.setItem(K, JSON.stringify({t:tag, at:Date.now()}));
+      var tg=(c==='ny2026'?'ny':clean(c)||'x')+'_'+(clean(s)||'x');
+      localStorage.setItem(K, JSON.stringify({t:tg, at:Date.now()}));
     }
   }catch(e){}
   function tag(){
@@ -30,13 +30,15 @@ const CODE = `(function(){
     }catch(e){}
     return 'web';
   }
+  var BOTS={'/imperialzajavka_bot':1,'/imperialzajavka_bot/':1,'/topzajavka_bot':1,'/topzajavka_bot/':1};
   function fix(e){
     var a=e.target&&e.target.closest&&e.target.closest('a[href]');
     if(!a) return;
-    var h=a.getAttribute('href')||'';
-    if(!/^https:\\/\\/t\\.me\\/(imperialzajavka_bot|topzajavka_bot)\\/?(\\?|$)/i.test(h)) return;
-    if(/[?&]start=/.test(h)) return;
-    a.setAttribute('href', h.replace(/\\/?$/,'').replace(/\\?$/,'')+(h.indexOf('?')>-1?'&':'?')+'start='+tag());
+    var u;
+    try{u=new URL(a.href)}catch(x){return}
+    if(u.hostname!=='t.me'||!BOTS[u.pathname.toLowerCase()]||u.searchParams.has('start')) return;
+    u.searchParams.set('start',tag());
+    a.href=u.toString();
   }
   document.addEventListener('pointerdown',fix,true);
   document.addEventListener('click',fix,true);
