@@ -4,6 +4,7 @@ import Motion from '@/components/Motion'
 import MobileActionBar from '@/components/MobileActionBar'
 import Analytics from '@/components/Analytics'
 import Clarity from '@/components/Clarity'
+import BotSource from '@/components/BotSource'
 import { getSettings } from '@/lib/data.ts'
 import { inter } from '@/lib/fonts.ts'
 import { isProductionSite, siteUrl } from '@/lib/site.ts'
@@ -44,6 +45,7 @@ export default async function RuRootLayout({ children }: LayoutProps<'/ru'>) {
       <body>
         {gaId && <Analytics measurementId={gaId} />}
         {clarityId && <Clarity projectId={clarityId} />}
+        <BotSource />
         {children}
         <MobileActionBar hotline={hotline} telegram={telegram} locale="ru" />
         <Motion />

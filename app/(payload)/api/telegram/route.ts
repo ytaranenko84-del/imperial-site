@@ -965,7 +965,9 @@ async function handleUpdate(req: Request, net: Network) {
         return Response.json({ ok: true })
       }
 
-      await logBotEvent(payload, chatKey, 'start')
+      // Мітка «звідки прийшов» з посилання на сайті (components/BotSource.tsx): ny_sms, web…
+      const source = /^[a-z0-9]{1,16}(_[a-z0-9]{1,16})?$/.test(arg) ? arg : undefined
+      await logBotEvent(payload, chatKey, 'start', source)
       const known = await getKnownPhone(payload, chatKey)
       const menu = (await isAdminChat(payload, chatKey)) ? ADMIN_MENU_KEYBOARD : MENU_KEYBOARD
       if (known) {
